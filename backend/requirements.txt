@@ -1,0 +1,14 @@
+# Dependências de execução (todas open source)
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30
+gunicorn>=22
+sqlalchemy>=2.0,<3.0
+alembic>=1.13
+pydantic>=2.7,<3.0
+pydantic-settings>=2.3
+pyjwt>=2.8
+pwdlib[argon2]>=0.2
+slowapi>=0.1.9
+reportlab>=4.0
+python-multipart>=0.0.9
+psycopg[binary]>=3.1        # driver PostgreSQL (contêiner de banco)

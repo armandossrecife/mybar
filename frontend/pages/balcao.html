@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Balcão · MyBar</title>
+  <script src="/assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body class="painel">
+  <nav id="topo"></nav>
+  <main class="container-fluid py-3 px-lg-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h1 class="h3 mb-0">Balcão e entregas <small class="text-body-secondary fs-6">UC05</small></h1>
+      <span class="small text-body-secondary" id="atualizado" aria-live="polite"></span>
+    </div>
+    <div class="row g-3">
+      <section class="col-lg-6" aria-labelledby="t-bar">
+        <h2 class="h5" id="t-bar">A preparar no bar <span class="badge text-bg-secondary" id="n-bar">0</span></h2>
+        <div class="d-grid gap-2" id="col-bar"></div>
+      </section>
+      <section class="col-lg-6" aria-labelledby="t-prontos">
+        <h2 class="h5" id="t-prontos">Prontos para entrega <span class="badge text-bg-info" id="n-prontos">0</span></h2>
+        <div class="d-grid gap-2" id="col-prontos"></div>
+        <form id="form-entrega" class="card card-body mt-3 bg-mybar-suave" novalidate>
+          <div class="row g-2 align-items-end">
+            <div class="col-5"><label for="garcom" class="form-label">Código do garçom</label>
+              <input id="garcom" class="form-control" inputmode="numeric" maxlength="4" required></div>
+            <div class="col-7 d-grid"><button id="entregar" class="btn btn-mybar" type="submit" disabled>
+              <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Registrar entrega (<span id="n-sel">0</span>)</button></div>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+  <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script type="module" src="/assets/js/pages/balcao.js"></script>
+</body>
+</html>

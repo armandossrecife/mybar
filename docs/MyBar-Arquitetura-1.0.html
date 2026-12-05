@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MyBar 2.0 — Documento de Arquitetura de Software</title>
+<style>
+:root{--ink:#1f2328;--muted:#57606a;--line:#d8dee4;--bg:#ffffff;--soft:#f6f8fa;--accent:#8a3b12;--accent-soft:#fdf3ea;--must:#b42318;--should:#b54708;--could:#175cd3}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;font:15.5px/1.6 Inter,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1320px;margin:0 auto}
+nav.toc{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 18px 40px 24px;border-right:1px solid var(--line);font-size:13.5px;background:#fcfcfd}
+nav.toc .brand{font-weight:800;font-size:18px;color:var(--accent);letter-spacing:-.01em}
+nav.toc .ver{color:var(--muted);font-size:12px;margin-bottom:18px}
+nav.toc ol{list-style:none;padding:0;margin:0}nav.toc li{margin:2px 0}
+nav.toc ol ol{padding-left:14px;margin:2px 0 8px}
+nav.toc a{color:var(--ink);display:block;padding:2px 6px;border-radius:5px}
+nav.toc a:hover{background:var(--accent-soft);text-decoration:none}
+main{padding:40px 56px 80px;min-width:0}
+.cover{border-bottom:3px solid var(--accent);padding-bottom:28px;margin-bottom:12px}
+.cover .org{color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:12.5px}
+.cover h1{font-size:34px;line-height:1.15;margin:8px 0 6px;letter-spacing:-.02em}
+.cover .prod{font-size:18px;color:var(--accent);font-weight:600}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px}
+.meta div{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.meta span{display:block;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.meta b{font-size:14.5px}
+h2{font-size:24px;margin:52px 0 10px;padding-top:6px;border-top:1px solid var(--line);letter-spacing:-.01em}
+h2 .n,h3 .n{color:var(--accent);margin-right:8px}
+h3{font-size:18.5px;margin:32px 0 8px}
+h4{font-size:15.5px;margin:22px 0 8px}
+h5{font-size:14px;margin:14px 0 6px}
+p{margin:8px 0}
+.lead{font-size:16.5px;color:#30363d}
+table{border-collapse:collapse;width:100%;margin:10px 0 18px;font-size:14px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+thead th{background:var(--soft);font-size:12.5px;text-transform:uppercase;letter-spacing:.03em;color:#424a53}
+table.compact td,table.compact th{padding:6px 9px}
+td.id,.id{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;color:var(--accent);white-space:nowrap}
+td.c{text-align:center}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.desc{margin:4px 0 0;color:#30363d}
+.small{font-size:12.5px;color:var(--muted)}
+.mod{font-size:12px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.p-must{background:#fee4e2;color:var(--must)}.p-should{background:#fef0c7;color:var(--should)}.p-could{background:#d1e9ff;color:var(--could)}
+details{margin-top:6px}summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:600}
+details ul{margin:6px 0 2px;padding-left:20px;font-size:13.5px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 4px}
+.filters input,.filters select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:#fff}
+.filters input{flex:1;min-width:220px}
+figure{margin:16px 0 26px;border:1px solid var(--line);border-radius:10px;padding:16px;background:#fff}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:12.5px;color:var(--muted);margin-top:8px;text-align:center}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0}
+.uc{border:1px solid var(--line);border-radius:10px;padding:4px 20px 14px;margin:18px 0;background:#fff}
+.uc h4{font-size:17px;margin:14px 0 10px}
+.uc h5.sub{text-transform:uppercase;font-size:12px;letter-spacing:.05em;color:var(--muted);margin-top:16px}
+.uc ol{padding-left:22px;margin:6px 0}.uc li{margin:3px 0}
+table.kv th{width:16%;background:var(--soft);font-size:12.5px;color:#424a53;text-transform:none;letter-spacing:0}
+table.kv td{width:34%}
+.flow{border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:10px 0}
+.flow h5{margin:4px 0}.cond{font-size:13.5px;color:var(--muted);margin:2px 0}
+ul.exc{padding-left:20px;font-size:14px}
+.note{font-size:13.5px;color:#4d2c0f;background:#fffaf0;border:1px solid #f5deb3;border-radius:7px;padding:8px 12px;margin:12px 0 4px}
+.screen{margin:8px 0 18px}
+.q{border:1px solid #f5deb3;background:#fffaf0;border-radius:10px;padding:2px 18px 10px;margin:12px 0}
+.report{border:1px solid var(--line);border-radius:10px;padding:18px 20px;background:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.kpis div{background:var(--accent-soft);border-radius:8px;padding:10px 12px}
+.kpis span{display:block;font-size:12px;color:var(--muted)}.kpis b{font-size:18px;font-variant-numeric:tabular-nums}
+.rcols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+tr.tot td{font-weight:700;background:var(--soft)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:6px 0 12px}
+footer{margin-top:60px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+@media (max-width:980px){.layout{grid-template-columns:1fr}nav.toc{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 18px}.meta,.kpis{grid-template-columns:1fr 1fr}.rcols{grid-template-columns:1fr}table.kv th,table.kv td{display:block;width:auto}}
+@media print{nav.toc,.no-print{display:none!important}.layout{display:block}main{padding:0}h2{break-before:page}.uc,figure,.report{break-inside:avoid}details{display:block}details>summary{display:none}details:not([open])>*{display:block}a{color:inherit}body{font-size:11pt}}
+
+pre{background:#f6f8fa;border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:10px 0 18px}
+code{font:12.8px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#f6f8fa;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+pre code{border:0;padding:0;background:none}
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:700;border-radius:4px;padding:1px 6px;white-space:nowrap}
+.GET{background:#dcfae6;color:#067647}.POST{background:#d1e9ff;color:#175cd3}.PATCH{background:#fef0c7;color:#b54708}.PUT{background:#fef0c7;color:#b54708}.DELETE{background:#fee4e2;color:#b42318}
+.perf{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.tree{font-size:12.3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.adr-st{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:#dcfae6;color:#067647;white-space:nowrap}
+@media (max-width:980px){.two{grid-template-columns:1fr}}
+</style></head><body>
+<div class="layout">
+<nav class="toc" aria-label="Sumário">
+<div class="brand">MyBar</div><div class="ver">DAS · versão 1.0 · 05/12/2026</div>
+<ol>
+<li><a href="#s1">1. Introdução</a><ol><li><a href="#s1-1">1.1 Propósito</a></li><li><a href="#s1-2">1.2 Escopo</a></li><li><a href="#s1-3">1.3 Convenções</a></li><li><a href="#s1-4">1.4 Referências</a></li></ol></li>
+<li><a href="#s2">2. Drivers arquiteturais</a><ol><li><a href="#s2-1">2.1 Objetivos de qualidade</a></li><li><a href="#s2-2">2.2 Restrições</a></li><li><a href="#s2-3">2.3 Premissas</a></li></ol></li>
+<li><a href="#s3">3. Pilha de tecnologia</a></li>
+<li><a href="#s4">4. Visão de contexto e contêineres</a></li>
+<li><a href="#s5">5. Backend: visão lógica</a><ol><li><a href="#s5-1">5.1 Camadas</a></li><li><a href="#s5-2">5.2 Módulos</a></li><li><a href="#s5-3">5.3 Transações e concorrência</a></li><li><a href="#s5-4">5.4 Estrutura de diretórios</a></li></ol></li>
+<li><a href="#s6">6. Frontend</a><ol><li><a href="#s6-1">6.1 Organização</a></li><li><a href="#s6-2">6.2 Tema claro/escuro</a></li><li><a href="#s6-3">6.3 Padrões de interface</a></li><li><a href="#s6-4">6.4 Estrutura de diretórios</a></li></ol></li>
+<li><a href="#s7">7. Visões de execução</a></li>
+<li><a href="#s8">8. Dados</a><ol><li><a href="#s8-1">8.1 Convenções</a></li><li><a href="#s8-2">8.2 Tabelas</a></li><li><a href="#s8-3">8.3 Regras no banco</a></li><li><a href="#s8-4">8.4 Troca de banco</a></li></ol></li>
+<li><a href="#s9">9. API REST</a></li>
+<li><a href="#s10">10. Segurança</a></li>
+<li><a href="#s11">11. Arquivos</a></li>
+<li><a href="#s12">12. Implantação</a></li>
+<li><a href="#s13">13. Desenvolvimento e qualidade</a></li>
+<li><a href="#s14">14. Decisões (ADRs)</a></li>
+<li><a href="#s15">15. Rastreabilidade</a></li>
+<li><a href="#s16">16. Riscos e dívidas</a></li>
+<li><a href="#apA">Apêndice A · Glossário</a></li>
+</ol></nav>
+<main>
+<header class="cover">
+<div class="org">Fictícia Soluções em Informática · Teresina – PI</div>
+<h1>Documento de Arquitetura de Software</h1>
+<div class="prod">MyBar — Sistema Gerenciador de Bares e Restaurantes</div>
+<div class="meta">
+<div><span>Versão</span><b>1.0</b></div>
+<div><span>Data</span><b>05/12/2026</b></div>
+<div><span>Base</span><b>ERS MyBar 2.0</b></div>
+<div><span>Estilo</span><b>Monólito em camadas</b></div>
+</div></header>
+
+<h3>Histórico de versões</h3>
+<table class="req compact"><thead><tr><th>Versão</th><th>Data</th><th>Responsável</th><th>Descrição</th></tr></thead><tbody>
+<tr><td>1.0</td><td>05/12/2026</td><td>Engenharia de Software — Equipe Fictícia</td><td>Versão inicial, derivada da ERS MyBar 2.0: visões C4, camadas, dados, API, segurança com JWT, implantação em servidor local e 11 decisões arquiteturais.</td></tr>
+</tbody></table>
+
+<section id="s1"><h2><span class="n">1</span>Introdução</h2>
+<h3 id="s1-1"><span class="n">1.1</span>Propósito</h3>
+<p>Este documento descreve a arquitetura do <strong>MyBar 2.0</strong>: como o sistema é dividido, quais tecnologias usa, como os componentes se comunicam, onde roda e por que cada decisão foi tomada. Ele orienta desenvolvedores, testadores e quem vai implantar e manter o sistema.</p>
+<h3 id="s1-2"><span class="n">1.2</span>Escopo</h3>
+<p class="lead">O MyBar é uma <strong>aplicação monolítica em camadas</strong> composta por três partes, todas no mesmo servidor local: um <strong>frontend</strong> estático (HTML, CSS, JavaScript e Bootstrap), um <strong>backend</strong> único em Python/FastAPI que expõe uma API REST segura com JWT, e um <strong>banco de dados</strong> relacional (SQLite no protótipo, trocável via SQLAlchemy). Toda a pilha é de código aberto.</p>
+<p>Cobre todos os requisitos da ERS 2.0. O que a ERS deixou fora do escopo (estoque, NFC-e, integração com maquininha) também fica fora daqui.</p>
+<h3 id="s1-3"><span class="n">1.3</span>Convenções</h3>
+<ul>
+<li><b>Identificadores deste documento:</b> AD-nn (driver arquitetural), ADR-nn (decisão), R<i>n</i> (risco).</li>
+<li><b>Identificadores da ERS:</b> RF-nn, RNnn, RNF-nn, UCnn, SFnn e Tnn têm o mesmo significado da Especificação de Requisitos 2.0.</li>
+<li><b>Diagramas:</b> notação C4 (contexto e contêineres), UML simplificada (sequência e implantação).</li>
+<li><b>Perfis nas tabelas de API:</b> G = Garçom, C = Cozinha, B = Atendente de Balcão, A = Administrador; “+ op” exige token de operação (PIN) e “+ elev” exige token de elevação (Administrador).</li>
+</ul>
+<h3 id="s1-4"><span class="n">1.4</span>Referências</h3>
+<ul>
+<li>MyBar — Especificação de Requisitos de Software, versão 2.0 (05/12/2026).</li>
+<li>ISO/IEC/IEEE 42010 — descrição de arquitetura; modelo C4 (Simon Brown); arc42 (estrutura de seções).</li>
+<li>RFC 7519 (JWT), RFC 9457 (problem details), OWASP ASVS 4 e OWASP Cheat Sheets (JWT, senhas, sessões).</li>
+<li>Documentação oficial de FastAPI, SQLAlchemy 2.0, Pydantic 2, Alembic e Bootstrap 5.3.</li>
+</ul>
+</section>
+
+<section id="s2"><h2><span class="n">2</span>Drivers arquiteturais</h2>
+<h3 id="s2-1"><span class="n">2.1</span>Objetivos de qualidade que moldam a arquitetura</h3>
+<table class='req compact'><thead><tr><th>ID</th><th>Driver</th><th>Origem na ERS</th><th>Resposta arquitetural</th></tr></thead><tbody><tr><td><span class='id'>AD-01</span></td><td>Rastreabilidade de cada item até a entrega</td><td>OB1, OB4 · RF-08, RF-15, RF-16, RF-24</td><td>Máquina de estados do lançamento no domínio; carimbos de data/hora por etapa; trilha de auditoria somente de inclusão.</td></tr><tr><td><span class='id'>AD-02</span></td><td>Exatidão financeira</td><td>RN05, RN08, RN10 · RF-25</td><td>Valores em centavos (inteiro); preço e percentual congelados no lançamento; cálculo de taxa numa única função de domínio testada.</td></tr><tr><td><span class='id'>AD-03</span></td><td>Operação em aparelhos compartilhados</td><td>RF-23, RN15, SF01, SF02</td><td>JWT de sessão + token de operação de uso único obtido com PIN; token de elevação para Administrador.</td></tr><tr><td><span class='id'>AD-04</span></td><td>Tempo de resposta e atualização das filas</td><td>RNF-02, RNF-03</td><td>API síncrona leve, índices nos filtros de fila, consulta incremental (desde=) a cada 3 s.</td></tr><tr><td><span class='id'>AD-05</span></td><td>Portabilidade do banco</td><td>RNF-18 · pedido do cliente</td><td>SQLAlchemy 2.0 + Alembic, sem SQL específico de fornecedor nas camadas de serviço; SQLite no protótipo.</td></tr><tr><td><span class='id'>AD-06</span></td><td>Simplicidade de implantação local</td><td>Restrição do cliente · RNF-20</td><td>Um servidor, três componentes (Nginx, API, banco), serviços systemd; contêineres como opção.</td></tr><tr><td><span class='id'>AD-07</span></td><td>Segurança e privacidade</td><td>RNF-08 a RNF-12</td><td>TLS no Nginx, Argon2id, RBAC no servidor, limitação de tentativas, mascaramento de CPF na camada de contratos.</td></tr></tbody></table>
+<h3 id="s2-2"><span class="n">2.2</span>Restrições</h3>
+<ul>
+<li>Arquitetura <b>monolítica em camadas</b>, com frontend e backend como aplicações separadas (pedido do cliente).</li>
+<li>Frontend em <b>HTML, CSS, JavaScript e Bootstrap</b>, com modo claro e escuro.</li>
+<li>Backend em <b>Python com FastAPI, SQLAlchemy e Pydantic</b>; autenticação e autorização com <b>JWT</b>.</li>
+<li>Banco <b>open source</b>, SQLite no protótipo, trocável sem reescrever o código (ORM).</li>
+<li>Tudo hospedado num <b>servidor local</b>: aplicações, banco e diretório de arquivos.</li>
+<li>Ferramentas, bibliotecas e ambiente de desenvolvimento <b>de código aberto</b>.</li>
+</ul>
+<h3 id="s2-3"><span class="n">2.3</span>Premissas</h3>
+<ul>
+<li>Um estabelecimento por instalação (sem multiempresa) e até 100 usuários simultâneos (RNF-02).</li>
+<li>Rede local Wi-Fi cobrindo salão, cozinha e balcão (ERS 2.3). O servidor não precisa de internet para operar.</li>
+<li>Servidor com pelo menos 2 vCPU, 4 GB de RAM e SSD de 64 GB, ligado a nobreak.</li>
+</ul>
+</section>
+
+<section id="s3"><h2><span class="n">3</span>Pilha de tecnologia</h2>
+<p>Todas as peças são de código aberto. As versões indicam o mínimo esperado; no início do desenvolvimento, fixe a linha estável mais recente de cada uma em <code>pyproject.toml</code> e em <code>vendor/</code>.</p>
+<table class="req compact"><thead><tr><th>Camada</th><th>Tecnologia</th><th>Versão</th><th>Licença</th><th>Uso no MyBar</th></tr></thead><tbody><tr><td><span class='mod'>Frontend</span></td><td><strong>HTML5, CSS3, JavaScript (ES2020+, módulos nativos)</strong></td><td class='small'>—</td><td class='small'>Padrão aberto</td><td>Sem etapa de build; cada tela é uma página.</td></tr><tr><td><span class='mod'>Frontend</span></td><td><strong>Bootstrap 5.3</strong></td><td class='small'>5.3.x</td><td class='small'>MIT</td><td>Grade responsiva e componentes; modo claro/escuro via data-bs-theme.</td></tr><tr><td><span class='mod'>Frontend</span></td><td><strong>Bootstrap Icons</strong></td><td class='small'>1.11.x</td><td class='small'>MIT</td><td>Ícones em fonte/SVG, servidos localmente.</td></tr><tr><td><span class='mod'>Backend</span></td><td><strong>Python</strong></td><td class='small'>3.12+</td><td class='small'>PSF</td><td>Linguagem do backend.</td></tr><tr><td><span class='mod'>Backend</span></td><td><strong>FastAPI</strong></td><td class='small'>0.115+</td><td class='small'>MIT</td><td>Rotas, injeção de dependências, OpenAPI automática (RNF-17).</td></tr><tr><td><span class='mod'>Backend</span></td><td><strong>Pydantic 2 + pydantic-settings</strong></td><td class='small'>2.x</td><td class='small'>MIT</td><td>Validação de entrada/saída e configuração por variáveis de ambiente.</td></tr><tr><td><span class='mod'>Backend</span></td><td><strong>SQLAlchemy</strong></td><td class='small'>2.0.x</td><td class='small'>MIT</td><td>ORM e construtor de consultas, API 2.0 tipada.</td></tr><tr><td><span class='mod'>Backend</span></td><td><strong>Alembic</strong></td><td class='small'>1.13+</td><td class='small'>MIT</td><td>Migrações versionadas de esquema (RNF-18).</td></tr><tr><td><span class='mod'>Backend</span></td><td><strong>PyJWT</strong></td><td class='small'>2.x</td><td class='small'>MIT</td><td>Emissão e validação de JWT (HS256).</td></tr><tr><td><span class='mod'>Backend</span></td><td><strong>pwdlib[argon2] (argon2-cffi)</strong></td><td class='small'>0.2+</td><td class='small'>MIT</td><td>Hash Argon2id de senha e PIN (RNF-08).</td></tr><tr><td><span class='mod'>Backend</span></td><td><strong>SlowAPI</strong></td><td class='small'>0.1.9+</td><td class='small'>MIT</td><td>Limite de requisições em login, PIN e elevação.</td></tr><tr><td><span class='mod'>Backend</span></td><td><strong>Uvicorn + Gunicorn</strong></td><td class='small'>0.30+ / 22+</td><td class='small'>BSD-3 / MIT</td><td>Servidor ASGI e gerente de processos.</td></tr><tr><td><span class='mod'>Backend</span></td><td><strong>ReportLab</strong></td><td class='small'>4.x</td><td class='small'>BSD</td><td>Geração do relatório em PDF (RF-25).</td></tr><tr><td><span class='mod'>Backend</span></td><td><strong>csv (biblioteca padrão), zoneinfo</strong></td><td class='small'>—</td><td class='small'>PSF</td><td>Exportação CSV; fuso horário do estabelecimento.</td></tr><tr><td><span class='mod'>Backend</span></td><td><strong>python-multipart</strong></td><td class='small'>0.0.9+</td><td class='small'>Apache-2.0</td><td>Formulários e upload de arquivos (reservado).</td></tr><tr><td><span class='mod'>Dados</span></td><td><strong>SQLite</strong></td><td class='small'>3.40+</td><td class='small'>Domínio público</td><td>Banco do protótipo, em arquivo local, modo WAL.</td></tr><tr><td><span class='mod'>Dados</span></td><td><strong>PostgreSQL (alvo de produção) · MariaDB/MySQL Community</strong></td><td class='small'>16+ · 10.11+/8.0+</td><td class='small'>PostgreSQL · GPLv2</td><td>Trocáveis via DATABASE_URL (ADR-04).</td></tr><tr><td><span class='mod'>Infra</span></td><td><strong>Ubuntu Server LTS</strong></td><td class='small'>24.04</td><td class='small'>Livre</td><td>Sistema operacional do servidor local.</td></tr><tr><td><span class='mod'>Infra</span></td><td><strong>Nginx</strong></td><td class='small'>1.24+</td><td class='small'>BSD-2</td><td>TLS, estáticos, proxy reverso, cabeçalhos de segurança.</td></tr><tr><td><span class='mod'>Infra</span></td><td><strong>systemd</strong></td><td class='small'>—</td><td class='small'>LGPL</td><td>Serviços, reinício automático, timer de backup.</td></tr><tr><td><span class='mod'>Infra</span></td><td><strong>Podman ou Docker Engine + Compose (opcional)</strong></td><td class='small'>—</td><td class='small'>Apache-2.0</td><td>Empacotamento em contêineres (RNF-20).</td></tr><tr><td><span class='mod'>Qualidade</span></td><td><strong>pytest, pytest-cov, httpx</strong></td><td class='small'>—</td><td class='small'>MIT / BSD</td><td>Testes unitários e de integração da API.</td></tr><tr><td><span class='mod'>Qualidade</span></td><td><strong>Playwright</strong></td><td class='small'>1.4x+</td><td class='small'>Apache-2.0</td><td>Testes ponta a ponta das telas.</td></tr><tr><td><span class='mod'>Qualidade</span></td><td><strong>Ruff, mypy, Bandit, pip-audit</strong></td><td class='small'>—</td><td class='small'>MIT / Apache-2.0</td><td>Estilo, tipos, análise de segurança e dependências (RNF-11).</td></tr><tr><td><span class='mod'>Qualidade</span></td><td><strong>OWASP ZAP</strong></td><td class='small'>2.x</td><td class='small'>Apache-2.0</td><td>Varredura dinâmica antes de cada versão.</td></tr><tr><td><span class='mod'>Ferramentas</span></td><td><strong>Git, VS Code (ou VSCodium), uv ou pip+venv, pre-commit</strong></td><td class='small'>—</td><td class='small'>GPL / MIT</td><td>Ambiente de desenvolvimento.</td></tr><tr><td><span class='mod'>Ferramentas</span></td><td><strong>Forgejo/Gitea Actions ou Jenkins</strong></td><td class='small'>—</td><td class='small'>MIT / GPL</td><td>Integração contínua com executor próprio.</td></tr></tbody></table>
+</section>
+
+<section id="s4"><h2><span class="n">4</span>Visão de contexto e de contêineres</h2>
+<h3>4.1 Contexto (C4 nível 1)</h3>
+<figure><svg viewBox='0 0 940 400' role='img' aria-label='C4 nível 1 — contexto' font-family='Inter, Segoe UI, Roboto, Arial, sans-serif' xmlns='http://www.w3.org/2000/svg'><defs>
+<marker id='arr' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='8' markerHeight='8' orient='auto-start-reverse'>
+<path d='M0,0 L10,5 L0,10 z' fill='#57606a'/></marker>
+<marker id='arrA' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='8' markerHeight='8' orient='auto-start-reverse'>
+<path d='M0,0 L10,5 L0,10 z' fill='#8a3b12'/></marker>
+</defs><g stroke='#1f2328' stroke-width='1.6' fill='none'>
+<circle cx='90' cy='60' r='9' fill='#fff'/>
+<line x1='90' y1='69' x2='90' y2='92'/>
+<line x1='76' y1='77' x2='104' y2='77'/>
+<line x1='90' y1='92' x2='79' y2='108'/>
+<line x1='90' y1='92' x2='101' y2='108'/></g>
+<text x='90' y='126' text-anchor='middle' font-size='13' font-weight='600' fill='#1f2328'>Garçom</text><g stroke='#1f2328' stroke-width='1.6' fill='none'>
+<circle cx='90' cy='250' r='9' fill='#fff'/>
+<line x1='90' y1='259' x2='90' y2='282'/>
+<line x1='76' y1='267' x2='104' y2='267'/>
+<line x1='90' y1='282' x2='79' y2='298'/>
+<line x1='90' y1='282' x2='101' y2='298'/></g>
+<text x='90' y='316' text-anchor='middle' font-size='13' font-weight='600' fill='#1f2328'>Administrador</text><g stroke='#1f2328' stroke-width='1.6' fill='none'>
+<circle cx='850' cy='60' r='9' fill='#fff'/>
+<line x1='850' y1='69' x2='850' y2='92'/>
+<line x1='836' y1='77' x2='864' y2='77'/>
+<line x1='850' y1='92' x2='839' y2='108'/>
+<line x1='850' y1='92' x2='861' y2='108'/></g>
+<text x='850' y='126' text-anchor='middle' font-size='13' font-weight='600' fill='#1f2328'>Cozinha</text><g stroke='#1f2328' stroke-width='1.6' fill='none'>
+<circle cx='850' cy='250' r='9' fill='#fff'/>
+<line x1='850' y1='259' x2='850' y2='282'/>
+<line x1='836' y1='267' x2='864' y2='267'/>
+<line x1='850' y1='282' x2='839' y2='298'/>
+<line x1='850' y1='282' x2='861' y2='298'/></g>
+<text x='850' y='316' text-anchor='middle' font-size='13' font-weight='600' fill='#1f2328'>Atendente de Balcão</text><rect x='340' y='140' width='260' height='110' rx='8' fill='#fdf3ea' stroke='#8a3b12' stroke-width='1.5'/><text x='470.0' y='162' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>MyBar</text><text x='470.0' y='180' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>Aplicação web monolítica</text><text x='470.0' y='194' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>em camadas, em servidor local</text><line x1='130' y1='100' x2='336' y2='165' stroke='#57606a' stroke-width='1.5' marker-end='url(#arr)'/><text x='228' y='112' text-anchor='middle' font-size='11' font-weight='400' fill='#1f2328'>abre contas, lança,</text><text x='228' y='125' text-anchor='middle' font-size='11' font-weight='400' fill='#1f2328'>fecha (smartphone)</text><line x1='130' y1='290' x2='336' y2='228' stroke='#57606a' stroke-width='1.5' marker-end='url(#arr)'/><text x='228' y='286' text-anchor='middle' font-size='11' font-weight='400' fill='#1f2328'>cadastros, expediente,</text><text x='228' y='299' text-anchor='middle' font-size='11' font-weight='400' fill='#1f2328'>relatórios (PC/tablet)</text><line x1='810' y1='100' x2='604' y2='165' stroke='#57606a' stroke-width='1.5' marker-end='url(#arr)'/><text x='712' y='112' text-anchor='middle' font-size='11' font-weight='400' fill='#1f2328'>fila de preparo</text><text x='712' y='125' text-anchor='middle' font-size='11' font-weight='400' fill='#1f2328'>(tablet/TV)</text><line x1='810' y1='290' x2='604' y2='228' stroke='#57606a' stroke-width='1.5' marker-end='url(#arr)'/><text x='712' y='286' text-anchor='middle' font-size='11' font-weight='400' fill='#1f2328'>entregas</text><text x='712' y='299' text-anchor='middle' font-size='11' font-weight='400' fill='#1f2328'>(tablet no balcão)</text><rect x='330' y='312' width='280' height='62' rx='8' fill='#f6f8fa' stroke='#57606a' stroke-width='1.5' stroke-dasharray='6 4'/><text x='470.0' y='334' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>Maquininha / emissor NFC-e</text><text x='470.0' y='352' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>sistemas externos — sem integração na v2.0</text><line x1='470' y1='252' x2='470' y2='308' stroke='#57606a' stroke-width='1.5' marker-end='url(#arr)' stroke-dasharray='5 4'/></svg><figcaption>Figura 1 — O MyBar e seus usuários. Equivale ao diagrama de contexto da ERS (seção 3.1).</figcaption></figure>
+<h3>4.2 Contêineres (C4 nível 2)</h3>
+<p>O navegador baixa o frontend do Nginx e chama a API pelo mesmo endereço (<code>https://mybar.local/api/v1</code>). Por isso não há CORS, e o cookie de refresh pode ser <code>SameSite=Strict</code>. A API é o único componente que acessa o banco e o diretório de arquivos.</p>
+<figure><svg viewBox='0 0 940 560' role='img' aria-label='C4 nível 2 — contêineres' font-family='Inter, Segoe UI, Roboto, Arial, sans-serif' xmlns='http://www.w3.org/2000/svg'><defs>
+<marker id='arr' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='8' markerHeight='8' orient='auto-start-reverse'>
+<path d='M0,0 L10,5 L0,10 z' fill='#57606a'/></marker>
+<marker id='arrA' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='8' markerHeight='8' orient='auto-start-reverse'>
+<path d='M0,0 L10,5 L0,10 z' fill='#8a3b12'/></marker>
+</defs><rect x='30' y='30' width='230' height='84' rx='8' fill='#fff' stroke='#1f2328' stroke-width='1.5'/><text x='145.0' y='52' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>Navegador</text><text x='145.0' y='70' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>smartphone · tablet · PC</text><text x='145.0' y='84' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>Wi-Fi da rede local</text><rect x='330' y='16' width='590' height='524' rx='14' fill='#fbfbfc' stroke='#8a3b12' stroke-width='1.6' stroke-dasharray='8 5'/><text x='625' y='40' text-anchor='middle' font-size='13' font-weight='700' fill='#8a3b12'>Servidor local — Ubuntu Server LTS</text><rect x='360' y='60' width='250' height='92' rx='8' fill='#fff' stroke='#1f2328' stroke-width='1.5'/><text x='485.0' y='82' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>Servidor web</text><text x='485.0' y='98' text-anchor='middle' font-size='11' font-weight='400' fill='#8a3b12'>[Nginx]</text><text x='485.0' y='116' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>TLS, arquivos estáticos,</text><text x='485.0' y='130' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>proxy reverso /api</text><rect x='650' y='60' width='240' height='92' rx='8' fill='#fff' stroke='#1f2328' stroke-width='1.5'/><text x='770.0' y='82' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>Frontend</text><text x='770.0' y='98' text-anchor='middle' font-size='11' font-weight='400' fill='#8a3b12'>[arquivos estáticos]</text><text x='770.0' y='116' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>HTML · CSS · JavaScript</text><text x='770.0' y='130' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>Bootstrap 5 (claro/escuro)</text><rect x='360' y='210' width='530' height='120' rx='8' fill='#fdf3ea' stroke='#8a3b12' stroke-width='1.5'/><text x='625.0' y='232' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>Backend — API REST</text><text x='625.0' y='248' text-anchor='middle' font-size='11' font-weight='400' fill='#8a3b12'>[Python · FastAPI · SQLAlchemy · Gunicorn/Uvicorn]</text><text x='625.0' y='266' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>Monólito em camadas: Rotas → Serviços → Repositórios → Modelos</text><text x='625.0' y='280' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>JWT · RBAC · validação Pydantic · OpenAPI em /api/docs</text><rect x='360' y='400' width='250' height='110' rx='8' fill='#fff' stroke='#1f2328' stroke-width='1.5'/><text x='485.0' y='422' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>Banco de dados</text><text x='485.0' y='438' text-anchor='middle' font-size='11' font-weight='400' fill='#8a3b12'>[SQLite → PostgreSQL]</text><text x='485.0' y='456' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>arquivo local (protótipo);</text><text x='485.0' y='470' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>PostgreSQL/MySQL por</text><text x='485.0' y='484' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>troca de DATABASE_URL</text><rect x='650' y='400' width='240' height='110' rx='8' fill='#fff' stroke='#1f2328' stroke-width='1.5'/><text x='770.0' y='422' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>Armazenamento de arquivos</text><text x='770.0' y='438' text-anchor='middle' font-size='11' font-weight='400' fill='#8a3b12'>[sistema de arquivos]</text><text x='770.0' y='456' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>/var/lib/mybar/storage</text><text x='770.0' y='470' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>exportações · uploads · temp</text><line x1='260' y1='80' x2='356' y2='100' stroke='#57606a' stroke-width='1.5' marker-end='url(#arr)'/><text x='296' y='76' text-anchor='middle' font-size='11' font-weight='400' fill='#1f2328'>HTTPS 443</text><line x1='610' y1='106' x2='646' y2='106' stroke='#57606a' stroke-width='1.5' marker-end='url(#arr)'/><text x='628' y='98' text-anchor='middle' font-size='11' font-weight='400' fill='#1f2328'>lê</text><line x1='485' y1='152' x2='485' y2='206' stroke='#57606a' stroke-width='1.5' marker-end='url(#arr)'/><text x='492' y='176' text-anchor='start' font-size='11' font-weight='400' fill='#1f2328'>HTTP 127.0.0.1:8000</text><text x='492' y='189' text-anchor='start' font-size='11' font-weight='400' fill='#1f2328'>/api/v1/*</text><line x1='485' y1='330' x2='485' y2='396' stroke='#57606a' stroke-width='1.5' marker-end='url(#arr)'/><text x='492' y='368' text-anchor='start' font-size='11' font-weight='400' fill='#1f2328'>SQL via ORM</text><line x1='770' y1='330' x2='770' y2='396' stroke='#57606a' stroke-width='1.5' marker-end='url(#arr)'/><text x='778' y='368' text-anchor='start' font-size='11' font-weight='400' fill='#1f2328'>lê/grava arquivos</text><text x='40' y='140' text-anchor='start' font-size='11.5' font-weight='400' fill='#57606a'>Carrega o frontend do Nginx;</text><text x='40' y='155' text-anchor='start' font-size='11.5' font-weight='400' fill='#57606a'>o JavaScript chama a API</text><text x='40' y='170' text-anchor='start' font-size='11.5' font-weight='400' fill='#57606a'>pelo mesmo endereço (fetch/JSON).</text></svg><figcaption>Figura 2 — Contêineres no servidor local. O backend é um único processo implantável (monólito), com vários workers.</figcaption></figure>
+<table class='req compact'><thead><tr><th>Contêiner</th><th>Responsabilidade</th><th>Tecnologia</th><th>Comunicação</th></tr></thead><tbody><tr><td>Servidor web</td><td>Terminar TLS, servir estáticos com cache, encaminhar /api, aplicar cabeçalhos de segurança.</td><td>Nginx</td><td>HTTPS 443 ← navegador; HTTP local → API</td></tr><tr><td>Frontend</td><td>Telas T01–T10, controle de sessão no navegador, tema claro/escuro.</td><td>HTML, CSS, JS, Bootstrap</td><td>fetch JSON → /api/v1</td></tr><tr><td>Backend (API)</td><td>Regras de negócio, autenticação e autorização, persistência, relatórios, auditoria.</td><td>FastAPI, SQLAlchemy, Pydantic</td><td>REST/JSON; SQL via ORM</td></tr><tr><td>Banco de dados</td><td>Persistência transacional.</td><td>SQLite (WAL) → PostgreSQL</td><td>Acesso exclusivo da API</td></tr><tr><td>Armazenamento</td><td>Arquivos gerados (exportações) e uploads futuros.</td><td>Diretório local</td><td>Acesso exclusivo da API</td></tr></tbody></table>
+</section>
+
+<section id="s5"><h2><span class="n">5</span>Backend: visão lógica</h2>
+<h3 id="s5-1"><span class="n">5.1</span>Camadas</h3>
+<figure><svg viewBox='0 0 940 470' role='img' aria-label='Camadas do backend' font-family='Inter, Segoe UI, Roboto, Arial, sans-serif' xmlns='http://www.w3.org/2000/svg'><defs>
+<marker id='arr' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='8' markerHeight='8' orient='auto-start-reverse'>
+<path d='M0,0 L10,5 L0,10 z' fill='#57606a'/></marker>
+<marker id='arrA' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='8' markerHeight='8' orient='auto-start-reverse'>
+<path d='M0,0 L10,5 L0,10 z' fill='#8a3b12'/></marker>
+</defs><rect x='40' y='20' width='640' height='70' rx='8' fill='#fff' stroke='#1f2328' stroke-width='1.5'/><text x='60' y='48' text-anchor='start' font-size='14' font-weight='700' fill='#1f2328'>Apresentação (API)</text><text x='60' y='70' text-anchor='start' font-size='11.5' font-weight='400' fill='#57606a'>Rotas FastAPI, dependências de autenticação/autorização, códigos HTTP</text><text x='665' y='48' text-anchor='end' font-size='11.5' font-weight='400' fill='#8a3b12'>app/api/v1/routers</text><line x1='360' y1='90' x2='360' y2='106' stroke='#57606a' stroke-width='1.5' marker-end='url(#arr)'/><rect x='40' y='108' width='640' height='70' rx='8' fill='#fff' stroke='#1f2328' stroke-width='1.5'/><text x='60' y='136' text-anchor='start' font-size='14' font-weight='700' fill='#1f2328'>Contratos</text><text x='60' y='158' text-anchor='start' font-size='11.5' font-weight='400' fill='#57606a'>Modelos Pydantic de entrada e saída, validação, mascaramento de CPF</text><text x='665' y='136' text-anchor='end' font-size='11.5' font-weight='400' fill='#8a3b12'>app/schemas</text><line x1='360' y1='178' x2='360' y2='194' stroke='#57606a' stroke-width='1.5' marker-end='url(#arr)'/><rect x='40' y='196' width='640' height='70' rx='8' fill='#fdf3ea' stroke='#8a3b12' stroke-width='1.5'/><text x='60' y='224' text-anchor='start' font-size='14' font-weight='700' fill='#1f2328'>Serviços (aplicação + domínio)</text><text x='60' y='246' text-anchor='start' font-size='11.5' font-weight='400' fill='#57606a'>Casos de uso, regras RN01–RN16, transação, auditoria</text><text x='665' y='224' text-anchor='end' font-size='11.5' font-weight='400' fill='#8a3b12'>app/services · app/domain</text><line x1='360' y1='266' x2='360' y2='282' stroke='#57606a' stroke-width='1.5' marker-end='url(#arr)'/><rect x='40' y='284' width='640' height='70' rx='8' fill='#fff' stroke='#1f2328' stroke-width='1.5'/><text x='60' y='312' text-anchor='start' font-size='14' font-weight='700' fill='#1f2328'>Acesso a dados</text><text x='60' y='334' text-anchor='start' font-size='11.5' font-weight='400' fill='#57606a'>Consultas SQLAlchemy 2.0, paginação, agregações</text><text x='665' y='312' text-anchor='end' font-size='11.5' font-weight='400' fill='#8a3b12'>app/repositories</text><line x1='360' y1='354' x2='360' y2='370' stroke='#57606a' stroke-width='1.5' marker-end='url(#arr)'/><rect x='40' y='372' width='640' height='70' rx='8' fill='#fff' stroke='#1f2328' stroke-width='1.5'/><text x='60' y='400' text-anchor='start' font-size='14' font-weight='700' fill='#1f2328'>Modelos de persistência</text><text x='60' y='422' text-anchor='start' font-size='11.5' font-weight='400' fill='#57606a'>Entidades ORM, índices, restrições; migrações Alembic</text><text x='665' y='400' text-anchor='end' font-size='11.5' font-weight='400' fill='#8a3b12'>app/models</text><rect x='710' y='20' width='190' height='422' rx='8' fill='#f6f8fa' stroke='#57606a' stroke-width='1.4'/><text x='805' y='46' text-anchor='middle' font-size='14' font-weight='700' fill='#1f2328'>Núcleo transversal</text><text x='805' y='64' text-anchor='middle' font-size='11.5' font-weight='400' fill='#8a3b12'>app/core</text><text x='805' y='100' text-anchor='middle' font-size='12' font-weight='400' fill='#1f2328'>configuração (.env)</text><text x='805' y='134' text-anchor='middle' font-size='12' font-weight='400' fill='#1f2328'>sessão do banco</text><text x='805' y='168' text-anchor='middle' font-size='12' font-weight='400' fill='#1f2328'>segurança e JWT</text><text x='805' y='202' text-anchor='middle' font-size='12' font-weight='400' fill='#1f2328'>hash de senha/PIN</text><text x='805' y='236' text-anchor='middle' font-size='12' font-weight='400' fill='#1f2328'>erros (RFC 9457)</text><text x='805' y='270' text-anchor='middle' font-size='12' font-weight='400' fill='#1f2328'>logs estruturados</text><text x='805' y='304' text-anchor='middle' font-size='12' font-weight='400' fill='#1f2328'>limite de requisições</text><text x='805' y='338' text-anchor='middle' font-size='12' font-weight='400' fill='#1f2328'>relógio e fuso</text><text x='360' y='462' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>Cada camada só depende da camada imediatamente abaixo e do núcleo. Rotas nunca acessam o ORM diretamente.</text></svg><figcaption>Figura 3 — Camadas do backend e núcleo transversal.</figcaption></figure>
+<table class='req compact'><thead><tr><th>Camada</th><th>Pode</th><th>Não pode</th></tr></thead><tbody><tr><td>Rotas</td><td>Declarar caminhos, ler parâmetros, chamar dependências de segurança e um método de serviço.</td><td>Conter regra de negócio, abrir transação, usar o ORM.</td></tr><tr><td>Schemas</td><td>Validar formato (CPF, faixas, tamanhos), converter centavos ↔ reais, mascarar CPF na saída.</td><td>Consultar o banco.</td></tr><tr><td>Serviços / domínio</td><td>Aplicar RN01–RN16, orquestrar repositórios, gravar auditoria, fazer commit/rollback.</td><td>Conhecer HTTP (Request, status) ou Pydantic de entrada.</td></tr><tr><td>Repositórios</td><td>Montar consultas, paginação e agregações; devolver modelos.</td><td>Decidir regras; fazer commit.</td></tr><tr><td>Modelos</td><td>Mapear tabelas, índices e restrições.</td><td>Conter lógica além de propriedades simples.</td></tr></tbody></table>
+<p>A regra de dependência é verificada por um teste automatizado que inspeciona as importações (por exemplo, <code>app/api</code> não pode importar <code>app.models</code>).</p>
+<h3 id="s5-2"><span class="n">5.2</span>Módulos de negócio</h3>
+<table class='req compact'><thead><tr><th>Módulo</th><th>Serviço</th><th>Casos de uso</th><th>Requisitos</th></tr></thead><tbody><tr><td>Autenticação</td><td>AuthService</td><td>UC11, SF01, SF02</td><td>RF-22, RF-23</td></tr><tr><td>Contas</td><td>ContaService</td><td>UC01</td><td>RF-01 a RF-05, RF-09</td></tr><tr><td>Lançamentos</td><td>LancamentoService</td><td>UC02</td><td>RF-06 a RF-08</td></tr><tr><td>Fechamento</td><td>FechamentoService</td><td>UC03</td><td>RF-10 a RF-14</td></tr><tr><td>Produção</td><td>ProducaoService</td><td>UC04, UC05</td><td>RF-15, RF-16</td></tr><tr><td>Cadastros</td><td>CadastroService</td><td>UC06, UC07</td><td>RF-17, RF-18</td></tr><tr><td>Usuários</td><td>UsuarioService</td><td>UC08</td><td>RF-19</td></tr><tr><td>Expediente e ingresso</td><td>ExpedienteService</td><td>UC09</td><td>RF-20, RF-21</td></tr><tr><td>Relatórios</td><td>RelatorioService</td><td>UC10</td><td>RF-25</td></tr><tr><td>Auditoria</td><td>AuditoriaService</td><td>todos</td><td>RF-24</td></tr></tbody></table>
+<p>Os módulos compartilham o mesmo banco e a mesma transação. Um módulo chama outro apenas pelo serviço (nunca pelo repositório alheio). Por exemplo, ContaService chama ExpedienteService para verificar RN13.</p>
+<h3 id="s5-3"><span class="n">5.3</span>Transações e concorrência</h3>
+<ul>
+<li><b>Uma transação por requisição de escrita</b>, aberta pela dependência <code>get_db</code> e confirmada pelo serviço ao final (RNF-06). Qualquer exceção desfaz tudo, inclusive a auditoria daquela operação.</li>
+<li><b>Versão otimista</b> na tabela <code>conta</code> (<code>version_id_col</code> do SQLAlchemy). Duas pessoas alterando a mesma conta: a segunda recebe <code>409 Conflict</code> e recarrega o extrato.</li>
+<li><b>Fechamento</b> relê os pagamentos dentro da transação. No PostgreSQL, usa <code>SELECT … FOR UPDATE</code> na conta; no SQLite, a escrita já é serializada.</li>
+<li><b>Unicidade de RN01 e RN02</b> garantida também no banco (índices únicos parciais, seção 8.3). A verificação no serviço só melhora a mensagem de erro.</li>
+<li><b>Relógio único:</b> datas geradas no servidor, em UTC (<code>core/clock.py</code>), nunca vindas do navegador.</li>
+</ul>
+<h4>Exemplo — cálculo da taxa de serviço (RN08)</h4>
+<pre><code># app/domain/regras.py — RN08, sem float
+def calcular_taxa_centavos(lancamentos) -&gt; int:
+    &quot;&quot;&quot;Σ qtd × preço × bp / 10000, arredondado (meio para cima) no total.&quot;&quot;&quot;
+    numerador = sum(l.quantidade * l.preco_unit_centavos * l.percentual_servico_bp
+                    for l in lancamentos if l.ativo)
+    return (numerador + 5_000) // 10_000
+
+# teste de aceitação (exemplo do ERS, RN08)
+def test_rn08_exemplo_ers():
+    itens = [L(1, 5000, 0), L(2, 600, 1000), L(1, 1600, 1000),
+             L(1, 600, 1000), L(1, 2000, 1500)]
+    assert calcular_taxa_centavos(itens) == 640          # R$ 6,40</code></pre>
+<h3 id="s5-4"><span class="n">5.4</span>Estrutura de diretórios do backend</h3>
+<pre class="tree"><code>backend/
+├── app/
+│   ├── main.py                 # cria o FastAPI, registra rotas, handlers e middlewares
+│   ├── core/
+│   │   ├── config.py           # Settings (pydantic-settings) lidas de /etc/mybar/mybar.env
+│   │   ├── database.py         # engine, SessionLocal, PRAGMAs do SQLite
+│   │   ├── security.py         # JWT, hash Argon2id, tokens de operação/elevação
+│   │   ├── deps.py             # get_db, usuario_atual, exigir_perfil, exigir_operacao
+│   │   ├── errors.py           # ErroDominio → problem+json (ADR-09)
+│   │   ├── logging.py          # logs JSON com request_id
+│   │   └── clock.py            # agora() em UTC, fuso de exibição
+│   ├── domain/
+│   │   ├── enums.py            # StatusConta, StatusPedido, FormaPagamento, Perfil…
+│   │   ├── regras.py           # funções puras: calcular_taxa, validar_pagamento, transicoes
+│   │   └── exceptions.py       # ErroDominio com código da RN
+│   ├── models/                 # entidades SQLAlchemy (uma por arquivo)
+│   ├── repositories/           # ContaRepository, LancamentoRepository…
+│   ├── services/               # ContaService, LancamentoService, FechamentoService,
+│   │                           # ProducaoService, CadastroService, UsuarioService,
+│   │                           # ExpedienteService, RelatorioService, AuditoriaService
+│   ├── schemas/                # Pydantic: *Entrada, *Saida, Paginado[T]
+│   ├── api/v1/routers/         # auth, clientes, contas, lancamentos, pagamentos,
+│   │                           # producao, itens, tipos, usuarios, categorias,
+│   │                           # expediente, relatorios, auditoria, health
+│   ├── reports/                # pdf.py (ReportLab), csv.py
+│   └── storage/                # LocalStorage: salvar, abrir, apagar_expirados
+├── alembic/                    # migrações versionadas
+├── scripts/                    # criar_admin.py, backup.sh, anonimizar_clientes.py
+├── tests/{unit,integration,e2e}/
+├── pyproject.toml              # dependências e configuração de Ruff, pytest, mypy
+└── .env.example</code></pre>
+<div class="two"><div><h4>Configuração</h4><pre><code># app/core/config.py
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=&quot;/etc/mybar/mybar.env&quot;, env_prefix=&quot;MYBAR_&quot;)
+
+    database_url: str = &quot;sqlite:////var/lib/mybar/db/mybar.db&quot;   # ou postgresql+psycopg://...
+    storage_dir: str = &quot;/var/lib/mybar/storage&quot;
+    jwt_secret: str                       # 32+ bytes aleatórios, obrigatório
+    jwt_algorithm: str = &quot;HS256&quot;
+    access_ttl_min: int = 15
+    refresh_ttl_h: int = 12
+    op_token_ttl_s: int = 120
+    timezone: str = &quot;America/Fortaleza&quot;
+
+settings = Settings()</code></pre></div><div><h4>Sessão do banco</h4><pre><code># app/core/database.py
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import sessionmaker
+
+engine = create_engine(settings.database_url, pool_pre_ping=True)
+
+if engine.dialect.name == &quot;sqlite&quot;:
+    @event.listens_for(engine, &quot;connect&quot;)
+    def _pragmas(conn, _):
+        cur = conn.cursor()
+        cur.execute(&quot;PRAGMA journal_mode=WAL&quot;)
+        cur.execute(&quot;PRAGMA foreign_keys=ON&quot;)
+        cur.execute(&quot;PRAGMA busy_timeout=5000&quot;)
+        cur.close()
+
+SessionLocal = sessionmaker(engine, expire_on_commit=False)
+
+def get_db():
+    with SessionLocal() as db:
+        yield db          # o serviço faz commit; erro → rollback automático</code></pre></div></div>
+<h4>Autorização nas rotas</h4>
+<pre><code># app/core/deps.py
+def exigir_perfil(*perfis: Perfil):
+    def dep(usuario: Usuario = Depends(usuario_atual)) -&gt; Usuario:
+        if usuario.perfil not in perfis:
+            raise ErroAcesso(&quot;PERFIL_NAO_AUTORIZADO&quot;)
+        return usuario
+    return dep
+
+def exigir_operacao(acao: str):
+    &quot;&quot;&quot;SF01: valida X-Operation-Token (typ=op, acao, jti de uso único).&quot;&quot;&quot;
+    def dep(token: str = Header(alias=&quot;X-Operation-Token&quot;),
+            db: Session = Depends(get_db)) -&gt; Usuario:
+        return validar_token_operacao(db, token, acao)   # devolve o operador
+    return dep
+
+# app/api/v1/routers/lancamentos.py
+@router.post(&quot;/contas/{conta_id}/lancamentos&quot;, status_code=201,
+             response_model=ExtratoSaida)
+def lancar(conta_id: int, entrada: PedidoEntrada,
+           _: Usuario = Depends(exigir_perfil(Perfil.GARCOM, Perfil.ADMIN)),
+           operador: Usuario = Depends(exigir_operacao(&quot;lancar&quot;)),
+           svc: LancamentoService = Depends()):
+    return svc.lancar(conta_id, entrada.itens, operador)</code></pre>
+</section>
+
+<section id="s6"><h2><span class="n">6</span>Frontend</h2>
+<h3 id="s6-1"><span class="n">6.1</span>Organização</h3>
+<p>Aplicação de várias páginas (MPA), sem framework e sem etapa de build (ADR-02). Cada tela da ERS é um arquivo HTML com um módulo JavaScript próprio. O que é comum fica no núcleo <code>assets/js/core</code>. Bootstrap e ícones são copiados para <code>vendor/</code>, pois o servidor local pode estar sem internet.</p>
+<figure><svg viewBox='0 0 940 300' role='img' aria-label='Organização do frontend' font-family='Inter, Segoe UI, Roboto, Arial, sans-serif' xmlns='http://www.w3.org/2000/svg'><defs>
+<marker id='arr' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='8' markerHeight='8' orient='auto-start-reverse'>
+<path d='M0,0 L10,5 L0,10 z' fill='#57606a'/></marker>
+<marker id='arrA' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='8' markerHeight='8' orient='auto-start-reverse'>
+<path d='M0,0 L10,5 L0,10 z' fill='#8a3b12'/></marker>
+</defs><rect x='30' y='30' width='200' height='90' rx='8' fill='#fff' stroke='#1f2328' stroke-width='1.5'/><text x='130.0' y='52' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>Páginas HTML</text><text x='130.0' y='70' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>uma por tela (T01–T10)</text><text x='130.0' y='84' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>Bootstrap 5.3</text><rect x='270' y='30' width='200' height='90' rx='8' fill='#fff' stroke='#1f2328' stroke-width='1.5'/><text x='370.0' y='52' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>Scripts de página</text><text x='370.0' y='70' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>assets/js/pages/*.js</text><text x='370.0' y='84' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>eventos e renderização</text><rect x='510' y='30' width='200' height='90' rx='8' fill='#fdf3ea' stroke='#8a3b12' stroke-width='1.5'/><text x='610.0' y='52' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>Núcleo JS</text><text x='610.0' y='70' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>api · auth · guard</text><text x='610.0' y='84' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>pin · tema · format</text><rect x='750' y='30' width='160' height='90' rx='8' fill='#f6f8fa' stroke='#57606a' stroke-width='1.5'/><text x='830.0' y='52' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>API REST</text><text x='830.0' y='70' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>/api/v1 (JSON)</text><line x1='230' y1='75' x2='266' y2='75' stroke='#57606a' stroke-width='1.5' marker-end='url(#arr)'/><line x1='470' y1='75' x2='506' y2='75' stroke='#57606a' stroke-width='1.5' marker-end='url(#arr)'/><line x1='710' y1='75' x2='746' y2='75' stroke='#57606a' stroke-width='1.5' marker-end='url(#arr)'/><text x='728' y='20' text-anchor='middle' font-size='11' font-weight='400' fill='#1f2328'>fetch + JWT</text><rect x='30' y='170' width='200' height='100' rx='8' fill='#fff' stroke='#1f2328' stroke-width='1.5'/><text x='130.0' y='192' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>Tema</text><text x='130.0' y='210' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>data-bs-theme</text><text x='130.0' y='224' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>claro · escuro · automático</text><text x='130.0' y='238' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>salvo no navegador</text><rect x='270' y='170' width='200' height='100' rx='8' fill='#fff' stroke='#1f2328' stroke-width='1.5'/><text x='370.0' y='192' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>Componentes</text><text x='370.0' y='210' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>modal de PIN (SF01)</text><text x='370.0' y='224' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>modal de Administrador (SF02)</text><text x='370.0' y='238' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>tabela paginada · toasts</text><rect x='510' y='170' width='200' height='100' rx='8' fill='#fff' stroke='#1f2328' stroke-width='1.5'/><text x='610.0' y='192' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>Sessão</text><text x='610.0' y='210' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>access token em memória</text><text x='610.0' y='224' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>refresh em cookie HttpOnly</text><text x='610.0' y='238' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>renovação automática</text><rect x='750' y='170' width='160' height='100' rx='8' fill='#fff' stroke='#1f2328' stroke-width='1.5'/><text x='830.0' y='192' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>Bibliotecas locais</text><text x='830.0' y='210' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>vendor/bootstrap</text><text x='830.0' y='224' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>vendor/bootstrap-icons</text><text x='830.0' y='238' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>sem CDN</text><line x1='130' y1='166' x2='130' y2='124' stroke='#57606a' stroke-width='1.5' marker-end='url(#arr)' stroke-dasharray='5 4'/><line x1='370' y1='166' x2='370' y2='124' stroke='#57606a' stroke-width='1.5' marker-end='url(#arr)' stroke-dasharray='5 4'/><line x1='610' y1='166' x2='610' y2='124' stroke='#57606a' stroke-width='1.5' marker-end='url(#arr)' stroke-dasharray='5 4'/></svg><figcaption>Figura 4 — Organização do frontend.</figcaption></figure>
+<h4>Cliente da API</h4>
+<pre><code>// assets/js/core/api.js (resumo)
+let accessToken = null;                         // nunca em localStorage
+
+export async function api(caminho, { method = &quot;GET&quot;, body, headers = {} } = {}) {
+  const exec = () =&gt; fetch(`/api/v1${caminho}`, {
+    method, credentials: &quot;same-origin&quot;,
+    headers: { &quot;Content-Type&quot;: &quot;application/json&quot;,
+               ...(accessToken &amp;&amp; { Authorization: `Bearer ${accessToken}` }), ...headers },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  let r = await exec();
+  if (r.status === 401 &amp;&amp; await renovar()) r = await exec();   // refresh rotativo
+  if (!r.ok) throw await r.json();                              // problem+json (ADR-09)
+  return r.status === 204 ? null : r.json();
+}</code></pre>
+<h3 id="s6-2"><span class="n">6.2</span>Tema claro e escuro</h3>
+<p>O Bootstrap 5.3 troca as cores pelo atributo <code>data-bs-theme</code> no elemento <code>&lt;html&gt;</code>. Um seletor na barra superior oferece <b>Claro</b>, <b>Escuro</b> e <b>Automático</b> (segue o sistema operacional). A escolha fica salva no navegador. As cores próprias do MyBar são variáveis CSS definidas para os dois temas em <code>app.css</code>. O painel da cozinha usa escuro por padrão, para reduzir o brilho em TV.</p>
+<pre><code>&lt;!-- no &lt;head&gt; de cada página, antes do CSS, para evitar “piscar” --&gt;
+&lt;script&gt;
+  (function () {
+    var t = localStorage.getItem(&quot;mybar-tema&quot;) || &quot;auto&quot;;
+    if (t === &quot;auto&quot;) t = matchMedia(&quot;(prefers-color-scheme: dark)&quot;).matches ? &quot;dark&quot; : &quot;light&quot;;
+    document.documentElement.setAttribute(&quot;data-bs-theme&quot;, t);
+  })();
+&lt;/script&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;/vendor/bootstrap/bootstrap.min.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;/vendor/bootstrap-icons/bootstrap-icons.min.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;/assets/css/app.css&quot;&gt;</code></pre>
+<h3 id="s6-3"><span class="n">6.3</span>Padrões de interface</h3>
+<ul>
+<li><b>Guard por perfil:</b> ao carregar, cada página chama <code>/auth/me</code> e redireciona se o perfil não tiver acesso. Isso é só conveniência; a autorização real está na API.</li>
+<li><b>Modais SF01 e SF02</b> reutilizáveis devolvem o token de operação ou de elevação para a chamada seguinte.</li>
+<li><b>Sem HTML vindo de dados:</b> textos inseridos com <code>textContent</code> ou <code>escapar()</code> (risco R4).</li>
+<li><b>Formatação pt-BR</b> com <code>Intl.NumberFormat</code> e <code>Intl.DateTimeFormat</code> no fuso configurado (RNF-16).</li>
+<li><b>Acessibilidade (RNF-15):</b> rótulos em todos os campos, foco visível, mensagens de erro ligadas ao campo (<code>aria-describedby</code>), contraste conferido nos dois temas.</li>
+<li><b>Inatividade:</b> após 30 min sem interação o frontend faz logout (RNF-09), exceto nos painéis de fila (UC11 E3).</li>
+</ul>
+<h3 id="s6-4"><span class="n">6.4</span>Estrutura de diretórios do frontend</h3>
+<pre class="tree"><code>frontend/
+├── index.html                  # login
+├── definir-credenciais.html    # convite / redefinição
+├── pages/
+│   ├── contas.html             # T01, T02 (UC01)
+│   ├── conta.html              # T03 extrato e lançamentos (UC02)
+│   ├── fechamento.html         # T04 (UC03)
+│   ├── cozinha.html            # T05 painel (UC04)
+│   ├── balcao.html             # T06 (UC05)
+│   ├── cardapio.html           # T07 (UC06)
+│   ├── tipos.html              # T08 (UC07)
+│   ├── usuarios.html           # T09 (UC08)
+│   ├── configuracao.html       # T10 (UC09)
+│   ├── relatorio.html          # UC10
+│   └── auditoria.html          # RF-24
+├── assets/
+│   ├── css/app.css             # ajustes sobre o Bootstrap (variáveis --bs-*)
+│   ├── img/
+│   └── js/
+│       ├── core/
+│       │   ├── api.js          # fetch com Bearer, refresh automático, problem+json
+│       │   ├── auth.js         # login, logout, access token em memória
+│       │   ├── guard.js        # bloqueia página se o perfil não puder acessá-la
+│       │   ├── theme.js        # claro / escuro / automático
+│       │   ├── pin.js          # modal SF01 → token de operação
+│       │   ├── elevar.js       # modal SF02 → token de elevação
+│       │   ├── poll.js         # polling incremental das filas
+│       │   ├── format.js       # moeda, CPF mascarado, datas pt-BR
+│       │   └── dom.js          # escapar(), criarElemento(), toasts
+│       └── pages/              # um módulo por página (contas.js, conta.js, …)
+└── vendor/
+    ├── bootstrap/              # css + js bundle 5.3.x
+    └── bootstrap-icons/</code></pre>
+</section>
+
+<section id="s7"><h2><span class="n">7</span>Visões de execução</h2>
+<h3>7.1 Login e renovação de token</h3>
+<figure><svg viewBox='0 0 940 520' role='img' aria-label='Sequência de login e renovação de token' font-family='Inter, Segoe UI, Roboto, Arial, sans-serif' xmlns='http://www.w3.org/2000/svg'><defs>
+<marker id='arr' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='8' markerHeight='8' orient='auto-start-reverse'>
+<path d='M0,0 L10,5 L0,10 z' fill='#57606a'/></marker>
+<marker id='arrA' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='8' markerHeight='8' orient='auto-start-reverse'>
+<path d='M0,0 L10,5 L0,10 z' fill='#8a3b12'/></marker>
+</defs><rect x='20.0' y='14' width='140' height='50' rx='6' fill='#fff' stroke='#1f2328' stroke-width='1.3'/><text x='90.0' y='32' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>Navegador</text><text x='90.0' y='46' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>(auth.js)</text><line x1='90.0' y1='64' x2='90.0' y2='510' stroke='#c9d1d9' stroke-width='1.2' stroke-dasharray='4 4'/><rect x='210.0' y='14' width='140' height='36' rx='6' fill='#fff' stroke='#1f2328' stroke-width='1.3'/><text x='280.0' y='32' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>Nginx</text><line x1='280.0' y1='50' x2='280.0' y2='510' stroke='#c9d1d9' stroke-width='1.2' stroke-dasharray='4 4'/><rect x='400.0' y='14' width='140' height='50' rx='6' fill='#fdf3ea' stroke='#1f2328' stroke-width='1.3'/><text x='470.0' y='32' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>API</text><text x='470.0' y='46' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>/auth</text><line x1='470.0' y1='64' x2='470.0' y2='510' stroke='#c9d1d9' stroke-width='1.2' stroke-dasharray='4 4'/><rect x='590.0' y='14' width='140' height='50' rx='6' fill='#fdf3ea' stroke='#1f2328' stroke-width='1.3'/><text x='660.0' y='32' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>Serviço</text><text x='660.0' y='46' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>Autenticação</text><line x1='660.0' y1='64' x2='660.0' y2='510' stroke='#c9d1d9' stroke-width='1.2' stroke-dasharray='4 4'/><rect x='780.0' y='14' width='140' height='36' rx='6' fill='#fff' stroke='#1f2328' stroke-width='1.3'/><text x='850.0' y='32' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>Banco</text><line x1='850.0' y1='50' x2='850.0' y2='510' stroke='#c9d1d9' stroke-width='1.2' stroke-dasharray='4 4'/><line x1='90.0' y1='90' x2='274.0' y2='90' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)'/><text x='185.0' y='84' text-anchor='middle' font-size='11.5' font-weight='400' fill='#1f2328'>POST /api/v1/auth/login {email, senha}</text><line x1='280.0' y1='130' x2='464.0' y2='130' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)'/><text x='375.0' y='124' text-anchor='middle' font-size='11.5' font-weight='400' fill='#1f2328'>proxy (mesma origem)</text><line x1='470.0' y1='170' x2='654.0' y2='170' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)'/><text x='565.0' y='164' text-anchor='middle' font-size='11.5' font-weight='400' fill='#1f2328'>autenticar(email, senha)</text><line x1='660.0' y1='210' x2='844.0' y2='210' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)'/><text x='755.0' y='204' text-anchor='middle' font-size='11.5' font-weight='400' fill='#1f2328'>busca usuário ativo + tentativas</text><path d='M660.0,242 h-30 v18 h28' fill='none' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)'/><text x='622.0' y='254' text-anchor='end' font-size='11.5' font-weight='400' fill='#1f2328'>verifica bloqueio · Argon2id verify (RN15)</text><line x1='660.0' y1='290' x2='844.0' y2='290' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)'/><text x='755.0' y='284' text-anchor='middle' font-size='11.5' font-weight='400' fill='#1f2328'>grava refresh_token (hash, família)</text><line x1='470.0' y1='330' x2='96.0' y2='330' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)' stroke-dasharray='5 4'/><text x='280.0' y='324' text-anchor='middle' font-size='11.5' font-weight='400' fill='#1f2328'>200 {access_token 15 min} + cookie refresh HttpOnly/Strict</text><path d='M90.0,362 h30 v18 h-28' fill='none' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)'/><text x='128.0' y='374' text-anchor='start' font-size='11.5' font-weight='400' fill='#1f2328'>guarda access token só em memória</text><line x1='90.0' y1='410' x2='464.0' y2='410' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)'/><text x='280.0' y='404' text-anchor='middle' font-size='11.5' font-weight='400' fill='#1f2328'>GET /api/v1/... Authorization: Bearer &lt;access&gt;</text><rect x='30.0' y='434' width='880.0' height='26' rx='4' fill='#fffaf0' stroke='#f5deb3'/><text x='470.0' y='451' text-anchor='middle' font-size='11.5' font-weight='400' fill='#4d2c0f'>Access expirado → POST /auth/refresh (cookie) → rotação do refresh e novo access</text></svg><figcaption>Figura 5 — Login, uso do access token e renovação pelo refresh token rotativo (ADR-06).</figcaption></figure>
+<h3>7.2 Lançamento de pedido com PIN</h3>
+<figure><svg viewBox='0 0 940 520' role='img' aria-label='Sequência de lançamento de pedido com PIN' font-family='Inter, Segoe UI, Roboto, Arial, sans-serif' xmlns='http://www.w3.org/2000/svg'><defs>
+<marker id='arr' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='8' markerHeight='8' orient='auto-start-reverse'>
+<path d='M0,0 L10,5 L0,10 z' fill='#57606a'/></marker>
+<marker id='arrA' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='8' markerHeight='8' orient='auto-start-reverse'>
+<path d='M0,0 L10,5 L0,10 z' fill='#8a3b12'/></marker>
+</defs><rect x='20.0' y='14' width='140' height='50' rx='6' fill='#fff' stroke='#1f2328' stroke-width='1.3'/><text x='90.0' y='32' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>Garçom</text><text x='90.0' y='46' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>(conta.html)</text><line x1='90.0' y1='64' x2='90.0' y2='510' stroke='#c9d1d9' stroke-width='1.2' stroke-dasharray='4 4'/><rect x='210.0' y='14' width='140' height='50' rx='6' fill='#fdf3ea' stroke='#1f2328' stroke-width='1.3'/><text x='280.0' y='32' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>API</text><text x='280.0' y='46' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>/auth/pin</text><line x1='280.0' y1='64' x2='280.0' y2='510' stroke='#c9d1d9' stroke-width='1.2' stroke-dasharray='4 4'/><rect x='400.0' y='14' width='140' height='50' rx='6' fill='#fdf3ea' stroke='#1f2328' stroke-width='1.3'/><text x='470.0' y='32' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>API</text><text x='470.0' y='46' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>/contas</text><line x1='470.0' y1='64' x2='470.0' y2='510' stroke='#c9d1d9' stroke-width='1.2' stroke-dasharray='4 4'/><rect x='590.0' y='14' width='140' height='50' rx='6' fill='#fdf3ea' stroke='#1f2328' stroke-width='1.3'/><text x='660.0' y='32' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>Serviço</text><text x='660.0' y='46' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>Lançamentos</text><line x1='660.0' y1='64' x2='660.0' y2='510' stroke='#c9d1d9' stroke-width='1.2' stroke-dasharray='4 4'/><rect x='780.0' y='14' width='140' height='36' rx='6' fill='#fff' stroke='#1f2328' stroke-width='1.3'/><text x='850.0' y='32' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>Banco</text><line x1='850.0' y1='50' x2='850.0' y2='510' stroke='#c9d1d9' stroke-width='1.2' stroke-dasharray='4 4'/><path d='M90.0,82 h30 v18 h-28' fill='none' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)'/><text x='128.0' y='94' text-anchor='start' font-size='11.5' font-weight='400' fill='#1f2328'>monta pedido (itens + quantidades)</text><line x1='90.0' y1='130' x2='274.0' y2='130' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)'/><text x='185.0' y='124' text-anchor='middle' font-size='11.5' font-weight='400' fill='#1f2328'>POST /auth/pin {codigo, pin, acao: &#x27;lancar&#x27;}</text><path d='M280.0,162 h30 v18 h-28' fill='none' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)'/><text x='318.0' y='174' text-anchor='start' font-size='11.5' font-weight='400' fill='#1f2328'>valida PIN, perfil e bloqueio (SF01)</text><line x1='280.0' y1='210' x2='96.0' y2='210' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)' stroke-dasharray='5 4'/><text x='185.0' y='204' text-anchor='middle' font-size='11.5' font-weight='400' fill='#1f2328'>200 {operation_token (2 min, uso único, jti)}</text><line x1='90.0' y1='250' x2='464.0' y2='250' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)'/><text x='280.0' y='244' text-anchor='middle' font-size='11.5' font-weight='400' fill='#1f2328'>POST /contas/{id}/lancamentos  X-Operation-Token + Bearer</text><line x1='470.0' y1='290' x2='654.0' y2='290' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)'/><text x='565.0' y='284' text-anchor='middle' font-size='11.5' font-weight='400' fill='#1f2328'>lancar(conta, itens, operador)</text><path d='M660.0,322 h-30 v18 h28' fill='none' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)'/><text x='622.0' y='334' text-anchor='end' font-size='11.5' font-weight='400' fill='#1f2328'>valida RN13, conta Aberta, itens ativos</text><line x1='660.0' y1='370' x2='844.0' y2='370' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)'/><text x='755.0' y='364' text-anchor='middle' font-size='11.5' font-weight='400' fill='#1f2328'>transação: lançamentos (RN05) + auditoria</text><line x1='470.0' y1='410' x2='96.0' y2='410' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)' stroke-dasharray='5 4'/><text x='280.0' y='404' text-anchor='middle' font-size='11.5' font-weight='400' fill='#1f2328'>201 {lancamentos, extrato}</text><rect x='30.0' y='434' width='880.0' height='26' rx='4' fill='#fffaf0' stroke='#f5deb3'/><text x='470.0' y='451' text-anchor='middle' font-size='11.5' font-weight='400' fill='#4d2c0f'>Fila da cozinha/balcão busca GET /producao/cozinha?desde=… a cada 3 s (RNF-03)</text></svg><figcaption>Figura 6 — UC02 com SF01: token de operação de uso único e gravação atômica.</figcaption></figure>
+<h3>7.3 Fechamento de conta</h3>
+<figure><svg viewBox='0 0 940 520' role='img' aria-label='Sequência de fechamento de conta' font-family='Inter, Segoe UI, Roboto, Arial, sans-serif' xmlns='http://www.w3.org/2000/svg'><defs>
+<marker id='arr' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='8' markerHeight='8' orient='auto-start-reverse'>
+<path d='M0,0 L10,5 L0,10 z' fill='#57606a'/></marker>
+<marker id='arrA' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='8' markerHeight='8' orient='auto-start-reverse'>
+<path d='M0,0 L10,5 L0,10 z' fill='#8a3b12'/></marker>
+</defs><rect x='20.0' y='14' width='140' height='50' rx='6' fill='#fff' stroke='#1f2328' stroke-width='1.3'/><text x='90.0' y='32' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>Garçom</text><text x='90.0' y='46' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>(fechamento.html)</text><line x1='90.0' y1='64' x2='90.0' y2='510' stroke='#c9d1d9' stroke-width='1.2' stroke-dasharray='4 4'/><rect x='210.0' y='14' width='140' height='50' rx='6' fill='#fdf3ea' stroke='#1f2328' stroke-width='1.3'/><text x='280.0' y='32' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>API</text><text x='280.0' y='46' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>/contas</text><line x1='280.0' y1='64' x2='280.0' y2='510' stroke='#c9d1d9' stroke-width='1.2' stroke-dasharray='4 4'/><rect x='400.0' y='14' width='140' height='50' rx='6' fill='#fdf3ea' stroke='#1f2328' stroke-width='1.3'/><text x='470.0' y='32' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>Serviço</text><text x='470.0' y='46' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>Fechamento</text><line x1='470.0' y1='64' x2='470.0' y2='510' stroke='#c9d1d9' stroke-width='1.2' stroke-dasharray='4 4'/><rect x='590.0' y='14' width='140' height='50' rx='6' fill='#fff' stroke='#1f2328' stroke-width='1.3'/><text x='660.0' y='32' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>Domínio</text><text x='660.0' y='46' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>regras.py</text><line x1='660.0' y1='64' x2='660.0' y2='510' stroke='#c9d1d9' stroke-width='1.2' stroke-dasharray='4 4'/><rect x='780.0' y='14' width='140' height='36' rx='6' fill='#fff' stroke='#1f2328' stroke-width='1.3'/><text x='850.0' y='32' text-anchor='middle' font-size='12' font-weight='700' fill='#1f2328'>Banco</text><line x1='850.0' y1='50' x2='850.0' y2='510' stroke='#c9d1d9' stroke-width='1.2' stroke-dasharray='4 4'/><line x1='90.0' y1='90' x2='274.0' y2='90' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)'/><text x='185.0' y='84' text-anchor='middle' font-size='11.5' font-weight='400' fill='#1f2328'>GET /contas/{id}/extrato</text><line x1='280.0' y1='130' x2='464.0' y2='130' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)'/><text x='375.0' y='124' text-anchor='middle' font-size='11.5' font-weight='400' fill='#1f2328'>extrato(conta)</text><line x1='470.0' y1='170' x2='654.0' y2='170' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)'/><text x='565.0' y='164' text-anchor='middle' font-size='11.5' font-weight='400' fill='#1f2328'>calcular_taxa(lançamentos) — RN08, em centavos</text><line x1='280.0' y1='210' x2='96.0' y2='210' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)' stroke-dasharray='5 4'/><text x='185.0' y='204' text-anchor='middle' font-size='11.5' font-weight='400' fill='#1f2328'>200 {itens, taxa, total, pagamentos, saldo}</text><line x1='90.0' y1='250' x2='274.0' y2='250' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)'/><text x='185.0' y='244' text-anchor='middle' font-size='11.5' font-weight='400' fill='#1f2328'>POST /contas/{id}/pagamentos + X-Operation-Token</text><line x1='470.0' y1='290' x2='654.0' y2='290' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)'/><text x='565.0' y='284' text-anchor='middle' font-size='11.5' font-weight='400' fill='#1f2328'>validar_pagamento(saldo, forma) — RN10, troco</text><line x1='470.0' y1='330' x2='844.0' y2='330' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)'/><text x='660.0' y='324' text-anchor='middle' font-size='11.5' font-weight='400' fill='#1f2328'>INSERT pagamento · auditoria</text><line x1='90.0' y1='370' x2='274.0' y2='370' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)'/><text x='185.0' y='364' text-anchor='middle' font-size='11.5' font-weight='400' fill='#1f2328'>POST /contas/{id}/fechar + X-Operation-Token</text><line x1='470.0' y1='410' x2='844.0' y2='410' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)'/><text x='660.0' y='404' text-anchor='middle' font-size='11.5' font-weight='400' fill='#1f2328'>confere versão e saldo = 0 · status FECHADA</text><line x1='280.0' y1='450' x2='96.0' y2='450' stroke='#57606a' stroke-width='1.4' marker-end='url(#arr)' stroke-dasharray='5 4'/><text x='185.0' y='444' text-anchor='middle' font-size='11.5' font-weight='400' fill='#1f2328'>200 fechada · 409 se saldo ≠ 0 ou versão mudou</text></svg><figcaption>Figura 7 — UC03: extrato, pagamento e fechamento com controle de concorrência.</figcaption></figure>
+</section>
+
+<section id="s8"><h2><span class="n">8</span>Dados</h2>
+<h3 id="s8-1"><span class="n">8.1</span>Convenções</h3>
+<ul>
+<li>Nomes de tabelas e colunas em português, minúsculas e <code>snake_case</code>, como no modelo de domínio da ERS (seção 3.3).</li>
+<li>Chave primária <code>id</code> inteira autoincremental; códigos de negócio (<code>codigo</code>, <code>numero</code>) em colunas próprias.</li>
+<li>Dinheiro em <code>*_centavos INTEGER</code>; percentuais em <code>*_bp INTEGER</code> (ADR-05).</li>
+<li>Datas em <code>DateTime(timezone=True)</code>, gravadas em UTC.</li>
+<li>Enumerações como texto com <code>CHECK</code> (portável), por exemplo <code>status IN ('ABERTA','FECHADA','CANCELADA')</code>.</li>
+<li>Toda mudança de esquema passa por migração Alembic revisada. Nada de <code>create_all()</code> em produção.</li>
+</ul>
+<h3 id="s8-2"><span class="n">8.2</span>Tabelas</h3>
+<table class='req compact'><thead><tr><th>Tabela</th><th>Colunas principais</th><th>Índices e restrições</th><th>ERS</th></tr></thead><tbody><tr><td><code>usuario</code></td><td>id PK · codigo INT UNIQUE · nome · email UNIQUE · perfil ENUM · senha_hash · pin_hash · ativo · falhas_senha · falhas_pin · bloqueado_ate · criado_em · atualizado_em</td><td>UNIQUE(pin_lookup) — ver 8.3</td><td>RF-19, RN15, RN16</td></tr><tr><td><code>refresh_token</code></td><td>id PK · usuario_id FK · familia UUID · token_hash · expira_em · revogado_em · substituido_por · user_agent · ip</td><td>IX(usuario_id), IX(familia)</td><td>RF-22, RNF-09</td></tr><tr><td><code>token_operacao_usado</code></td><td>jti PK · usado_em · expira_em</td><td>limpeza periódica</td><td>RF-23</td></tr><tr><td><code>convite</code></td><td>id PK · usuario_id FK · token_hash · finalidade · expira_em · usado_em</td><td>IX(token_hash)</td><td>RF-19</td></tr><tr><td><code>cliente</code></td><td>id PK · cpf CHAR(11) UNIQUE · nome · celular · criado_em · anonimizado_em</td><td></td><td>RF-01, RNF-12</td></tr><tr><td><code>tipo_item</code></td><td>id PK · codigo INT UNIQUE · descricao · percentual_servico_bp INT · preparo_cozinha BOOL · sistema BOOL · ativo</td><td>CHECK 0 ≤ bp ≤ 3000</td><td>RF-18</td></tr><tr><td><code>item_cardapio</code></td><td>id PK · codigo INT UNIQUE · descricao · tipo_id FK · preco_centavos INT · ativo</td><td>IX(descricao), IX(tipo_id)</td><td>RF-17</td></tr><tr><td><code>categoria_ingresso</code></td><td>id PK · nome · valor_centavos · padrao BOOL · ativa · item_id FK (item do tipo Ingresso)</td><td>UNIQUE parcial (padrao) WHERE padrao</td><td>RF-20, RN07</td></tr><tr><td><code>expediente</code></td><td>id PK · status ENUM · aberto_em · aberto_por FK · encerrado_em · encerrado_por FK</td><td>UNIQUE parcial WHERE status=&#x27;ABERTO&#x27;</td><td>RF-21, RN13, RN14</td></tr><tr><td><code>conta</code></td><td>id PK · numero INT · cliente_id FK · expediente_id FK · categoria_ingresso_id FK · status ENUM · aberta_em · aberta_por FK · fechada_em · taxa_dispensada BOOL · motivo_cancelamento · versao INT</td><td>UNIQUE parcial (cliente_id) e (numero) WHERE status=&#x27;ABERTA&#x27;</td><td>RF-01–05, RN01, RN02</td></tr><tr><td><code>lancamento</code></td><td>id PK · conta_id FK · item_id FK · quantidade · preco_unit_centavos · percentual_servico_bp · preparo_cozinha BOOL · observacao · status ENUM · solicitado_em · iniciado_em · pronto_em · entregue_em · lancado_por FK · entregue_a FK · entregue_por FK · estornado_em · estornado_por FK · motivo_estorno</td><td>IX(status, preparo_cozinha, solicitado_em), IX(conta_id)</td><td>RF-06–08, RF-15, RF-16, RN05, RN11</td></tr><tr><td><code>pagamento</code></td><td>id PK · conta_id FK · forma ENUM · valor_centavos · recebido_centavos · registrado_em · registrado_por FK · ativo · excluido_em · excluido_por FK · motivo_exclusao</td><td>IX(conta_id), IX(registrado_em)</td><td>RF-12, RF-13</td></tr><tr><td><code>auditoria</code></td><td>id PK · ocorrido_em · usuario_id · autorizador_id · acao · entidade · entidade_id · antes JSON · depois JSON · motivo · ip · user_agent · request_id</td><td>IX(ocorrido_em), IX(entidade, entidade_id); gatilho bloqueia UPDATE/DELETE</td><td>RF-24, RNF-10</td></tr><tr><td><code>arquivo</code></td><td>id PK · finalidade · nome_original · caminho_relativo · mime · tamanho · sha256 · criado_por FK · criado_em · expira_em</td><td>reservado (seção 11)</td><td>RF-25 (exportações)</td></tr></tbody></table>
+<h3 id="s8-3"><span class="n">8.3</span>Regras garantidas pelo banco</h3>
+<ul>
+<li><b>RN01</b> — índice único parcial: <code>UNIQUE (cliente_id) WHERE status = 'ABERTA'</code>.</li>
+<li><b>RN02</b> — índice único parcial: <code>UNIQUE (numero) WHERE status = 'ABERTA'</code>.</li>
+<li><b>Expediente</b> — no máximo um aberto: <code>UNIQUE (status) WHERE status = 'ABERTO'</code>.</li>
+<li><b>RNF-10</b> — gatilhos <code>BEFORE UPDATE</code> e <code>BEFORE DELETE</code> na tabela <code>auditoria</code> que abortam a operação.</li>
+<li><b>PIN único (RN15)</b> — como o hash Argon2 tem sal, a unicidade não pode ser um índice. É verificada no serviço, comparando o novo PIN com os hashes dos usuários ativos (poucas dezenas), ao definir ou trocar o PIN.</li>
+<li>Chaves estrangeiras com <code>ON DELETE RESTRICT</code>; exclusão lógica (<code>ativo</code>) conforme RN12.</li>
+</ul>
+<p class="small">Índices parciais são declarados no SQLAlchemy com <code>sqlite_where=</code> e <code>postgresql_where=</code>.</p>
+<h3 id="s8-4"><span class="n">8.4</span>Troca de banco de dados</h3>
+<ol>
+<li>Instalar o servidor de banco no mesmo servidor local (por exemplo, <code>apt install postgresql</code>) e criar usuário e base <code>mybar</code>.</li>
+<li>Instalar o driver (<code>psycopg[binary]</code> para PostgreSQL ou <code>PyMySQL</code> para MySQL/MariaDB).</li>
+<li>Alterar <code>MYBAR_DATABASE_URL</code> em <code>/etc/mybar/mybar.env</code> e executar <code>alembic upgrade head</code>.</li>
+<li>Migrar os dados com o script <code>scripts/migrar_banco.py</code>, que lê pelo ORM da origem e grava no destino, tabela a tabela, em ordem de dependência.</li>
+<li>Executar a suíte de integração apontando para o novo banco antes de liberar.</li>
+</ol>
+<div class="note">MySQL e MariaDB não têm índice parcial. Para eles, a migração Alembic cria uma coluna gerada <code>chave_aberta</code> (vale <code>cliente_id</code> quando a conta está aberta e <code>NULL</code> nos demais casos) com índice único. O resultado é o mesmo, porque o índice único ignora valores nulos.</div>
+</section>
+
+<section id="s9"><h2><span class="n">9</span>API REST</h2>
+<h3>9.1 Padrões</h3>
+<ul>
+<li>Prefixo versionado <code>/api/v1</code>; JSON em UTF-8; nomes em português e <code>snake_case</code>.</li>
+<li>Documentação OpenAPI 3 gerada automaticamente em <code>/api/docs</code>, acessível só pela rede interna (RNF-17).</li>
+<li>Listas paginadas: <code>?pagina=1&amp;tamanho=50</code> (máximo 200), resposta <code>{"itens": [...], "total": n, "pagina": p}</code>.</li>
+<li>Comandos de negócio como sub-recursos com POST (<code>/fechar</code>, <code>/estornar</code>) em vez de PATCH genérico, para que cada um tenha autorização, auditoria e teste próprios.</li>
+<li>Valores monetários trafegam em centavos inteiros (<code>"valor_centavos": 11040</code>). Quem formata é o frontend.</li>
+<li>Erros em <code>application/problem+json</code> (ADR-09): 400 formato inválido, 401 sem sessão, 403 perfil, 404, 409 regra de negócio ou conflito de versão, 422 validação, 429 limite de tentativas.</li>
+</ul>
+<pre><code>HTTP/1.1 409 Conflict
+Content-Type: application/problem+json
+
+{ &quot;type&quot;: &quot;https://mybar.local/erros/RN01&quot;,
+  &quot;title&quot;: &quot;Cliente já possui conta aberta&quot;,
+  &quot;status&quot;: 409,
+  &quot;codigo&quot;: &quot;RN01_CPF_COM_CONTA_ABERTA&quot;,
+  &quot;detail&quot;: &quot;O CPF informado está vinculado à conta 108.&quot;,
+  &quot;conta_id&quot;: 5412,
+  &quot;request_id&quot;: &quot;7f3c…&quot; }</code></pre>
+<h3>9.2 Catálogo de endpoints</h3>
+<h4>Autenticação</h4><table class='req compact'><thead><tr><th>Método</th><th>Caminho (/api/v1)</th><th>Perfis</th><th>Descrição</th><th>ERS</th></tr></thead><tbody><tr><td><span class='m POST'>POST</span></td><td><code>/auth/login</code></td><td class='perf'>Público</td><td>Login com e-mail/código e senha; devolve access token e grava cookie de refresh.</td><td class='small' style='white-space:nowrap'>RF-22</td></tr><tr><td><span class='m POST'>POST</span></td><td><code>/auth/refresh</code></td><td class='perf'>Cookie</td><td>Rotaciona o refresh token e devolve novo access token.</td><td class='small' style='white-space:nowrap'>RF-22</td></tr><tr><td><span class='m POST'>POST</span></td><td><code>/auth/logout</code></td><td class='perf'>Todos</td><td>Revoga a família do refresh token e apaga o cookie.</td><td class='small' style='white-space:nowrap'>RF-22</td></tr><tr><td><span class='m GET'>GET</span></td><td><code>/auth/me</code></td><td class='perf'>Todos</td><td>Dados do usuário logado e perfil (usado pelo guard do frontend).</td><td class='small' style='white-space:nowrap'>RF-22</td></tr><tr><td><span class='m POST'>POST</span></td><td><code>/auth/pin</code></td><td class='perf'>Todos</td><td>Valida código+PIN para uma ação e devolve token de operação (SF01).</td><td class='small' style='white-space:nowrap'>RF-23</td></tr><tr><td><span class='m POST'>POST</span></td><td><code>/auth/elevar</code></td><td class='perf'>Todos</td><td>Valida usuário+senha de Administrador e motivo; devolve token de elevação (SF02).</td><td class='small' style='white-space:nowrap'>RF-23, RN06</td></tr><tr><td><span class='m POST'>POST</span></td><td><code>/auth/definir-credenciais</code></td><td class='perf'>Token de convite</td><td>Define senha e PIN a partir do link de convite.</td><td class='small' style='white-space:nowrap'>RF-19</td></tr><tr><td><span class='m POST'>POST</span></td><td><code>/auth/esqueci-senha</code></td><td class='perf'>Público</td><td>Envia link de redefinição (resposta sempre genérica).</td><td class='small' style='white-space:nowrap'>RF-19</td></tr></tbody></table><h4>Contas e clientes</h4><table class='req compact'><thead><tr><th>Método</th><th>Caminho (/api/v1)</th><th>Perfis</th><th>Descrição</th><th>ERS</th></tr></thead><tbody><tr><td><span class='m GET'>GET</span></td><td><code>/clientes/{cpf}</code></td><td class='perf'>G, A</td><td>Busca cliente para preencher nome e celular.</td><td class='small' style='white-space:nowrap'>RF-01</td></tr><tr><td><span class='m GET'>GET</span></td><td><code>/contas</code></td><td class='perf'>G, A</td><td>Pesquisa paginada por número, CPF, nome e situação.</td><td class='small' style='white-space:nowrap'>RF-02</td></tr><tr><td><span class='m POST'>POST</span></td><td><code>/contas</code></td><td class='perf'>G, A + op</td><td>Abre conta e lança ingresso.</td><td class='small' style='white-space:nowrap'>RF-01, RF-09</td></tr><tr><td><span class='m GET'>GET</span></td><td><code>/contas/{id}</code></td><td class='perf'>G, A</td><td>Dados da conta.</td><td class='small' style='white-space:nowrap'>RF-02</td></tr><tr><td><span class='m PATCH'>PATCH</span></td><td><code>/contas/{id}</code></td><td class='perf'>G, A + op</td><td>Altera nome, celular ou comanda (If-Match: versão).</td><td class='small' style='white-space:nowrap'>RF-03</td></tr><tr><td><span class='m POST'>POST</span></td><td><code>/contas/{id}/cancelar</code></td><td class='perf'>G, A + op</td><td>Cancela conta sem lançamentos.</td><td class='small' style='white-space:nowrap'>RF-04</td></tr><tr><td><span class='m GET'>GET</span></td><td><code>/contas/{id}/extrato</code></td><td class='perf'>G, A</td><td>Itens, estornos, taxa, pagamentos e saldo.</td><td class='small' style='white-space:nowrap'>RF-05</td></tr></tbody></table><h4>Lançamentos e fechamento</h4><table class='req compact'><thead><tr><th>Método</th><th>Caminho (/api/v1)</th><th>Perfis</th><th>Descrição</th><th>ERS</th></tr></thead><tbody><tr><td><span class='m POST'>POST</span></td><td><code>/contas/{id}/lancamentos</code></td><td class='perf'>G, A + op</td><td>Lança um pedido com vários itens (atômico).</td><td class='small' style='white-space:nowrap'>RF-06, RF-08</td></tr><tr><td><span class='m POST'>POST</span></td><td><code>/lancamentos/{id}/estornar</code></td><td class='perf'>G, A + elev</td><td>Estorna lançamento com motivo.</td><td class='small' style='white-space:nowrap'>RF-07</td></tr><tr><td><span class='m POST'>POST</span></td><td><code>/contas/{id}/pagamentos</code></td><td class='perf'>G, A + op</td><td>Registra pagamento; calcula troco.</td><td class='small' style='white-space:nowrap'>RF-12</td></tr><tr><td><span class='m POST'>POST</span></td><td><code>/pagamentos/{id}/excluir</code></td><td class='perf'>G, A + elev</td><td>Inativa pagamento com motivo.</td><td class='small' style='white-space:nowrap'>RF-13</td></tr><tr><td><span class='m POST'>POST</span></td><td><code>/contas/{id}/taxa-servico/dispensar</code></td><td class='perf'>G, A + op</td><td>Retira a taxa de serviço.</td><td class='small' style='white-space:nowrap'>RF-11</td></tr><tr><td><span class='m POST'>POST</span></td><td><code>/contas/{id}/fechar</code></td><td class='perf'>G, A + op</td><td>Fecha a conta se o saldo for zero.</td><td class='small' style='white-space:nowrap'>RF-14</td></tr></tbody></table><h4>Produção</h4><table class='req compact'><thead><tr><th>Método</th><th>Caminho (/api/v1)</th><th>Perfis</th><th>Descrição</th><th>ERS</th></tr></thead><tbody><tr><td><span class='m GET'>GET</span></td><td><code>/producao/cozinha?desde=</code></td><td class='perf'>C, A</td><td>Fila da cozinha; com desde= devolve só o que mudou.</td><td class='small' style='white-space:nowrap'>RF-15</td></tr><tr><td><span class='m POST'>POST</span></td><td><code>/lancamentos/{id}/iniciar</code></td><td class='perf'>C, B, A</td><td>Solicitado → Em preparo.</td><td class='small' style='white-space:nowrap'>RF-15, RF-16</td></tr><tr><td><span class='m POST'>POST</span></td><td><code>/lancamentos/{id}/pronto</code></td><td class='perf'>C, A</td><td>Em preparo → Pronto.</td><td class='small' style='white-space:nowrap'>RF-15</td></tr><tr><td><span class='m GET'>GET</span></td><td><code>/producao/balcao?desde=</code></td><td class='perf'>B, A</td><td>Listas “A preparar no bar” e “Prontos para entrega”.</td><td class='small' style='white-space:nowrap'>RF-16</td></tr><tr><td><span class='m POST'>POST</span></td><td><code>/producao/entregas</code></td><td class='perf'>B, A + op</td><td>Entrega vários itens ao Garçom informado.</td><td class='small' style='white-space:nowrap'>RF-16</td></tr></tbody></table><h4>Cadastros e configuração</h4><table class='req compact'><thead><tr><th>Método</th><th>Caminho (/api/v1)</th><th>Perfis</th><th>Descrição</th><th>ERS</th></tr></thead><tbody><tr><td><span class='m GET'>GET</span> <span class='m POST'>POST</span></td><td><code>/itens</code></td><td class='perf'>A (GET também G)</td><td>Lista e inclui itens do cardápio.</td><td class='small' style='white-space:nowrap'>RF-17</td></tr><tr><td><span class='m GET'>GET</span> <span class='m PATCH'>PATCH</span> <span class='m DELETE'>DELETE</span></td><td><code>/itens/{id}</code></td><td class='perf'>A</td><td>Consulta, altera, exclui ou inativa (RN12).</td><td class='small' style='white-space:nowrap'>RF-17</td></tr><tr><td><span class='m GET'>GET</span> <span class='m POST'>POST</span></td><td><code>/tipos</code></td><td class='perf'>A</td><td>Lista e inclui tipos de item.</td><td class='small' style='white-space:nowrap'>RF-18</td></tr><tr><td><span class='m GET'>GET</span> <span class='m PATCH'>PATCH</span> <span class='m DELETE'>DELETE</span></td><td><code>/tipos/{id}</code></td><td class='perf'>A</td><td>Consulta, altera, exclui ou inativa.</td><td class='small' style='white-space:nowrap'>RF-18</td></tr><tr><td><span class='m GET'>GET</span> <span class='m POST'>POST</span></td><td><code>/usuarios</code></td><td class='perf'>A</td><td>Lista e inclui usuários (envia convite).</td><td class='small' style='white-space:nowrap'>RF-19</td></tr><tr><td><span class='m GET'>GET</span> <span class='m PATCH'>PATCH</span></td><td><code>/usuarios/{id}</code></td><td class='perf'>A</td><td>Consulta, altera, inativa.</td><td class='small' style='white-space:nowrap'>RF-19</td></tr><tr><td><span class='m POST'>POST</span></td><td><code>/usuarios/{id}/redefinir-credenciais</code></td><td class='perf'>A</td><td>Invalida senha/PIN e envia novo link.</td><td class='small' style='white-space:nowrap'>RF-19</td></tr><tr><td><span class='m GET'>GET</span> <span class='m POST'>POST</span> <span class='m PATCH'>PATCH</span></td><td><code>/categorias-ingresso[/{id}]</code></td><td class='perf'>A</td><td>Mantém categorias de ingresso.</td><td class='small' style='white-space:nowrap'>RF-20</td></tr><tr><td><span class='m GET'>GET</span></td><td><code>/expediente/atual</code></td><td class='perf'>Todos</td><td>Situação do expediente (modo Atendimento/Gestão).</td><td class='small' style='white-space:nowrap'>RF-21</td></tr><tr><td><span class='m POST'>POST</span></td><td><code>/expediente/abrir · /expediente/encerrar</code></td><td class='perf'>A</td><td>Abre ou encerra o expediente (RN14).</td><td class='small' style='white-space:nowrap'>RF-21</td></tr></tbody></table><h4>Relatórios, auditoria e operação</h4><table class='req compact'><thead><tr><th>Método</th><th>Caminho (/api/v1)</th><th>Perfis</th><th>Descrição</th><th>ERS</th></tr></thead><tbody><tr><td><span class='m GET'>GET</span></td><td><code>/relatorios/contas?inicio=&amp;fim=</code></td><td class='perf'>A</td><td>Relatório em JSON.</td><td class='small' style='white-space:nowrap'>RF-25</td></tr><tr><td><span class='m GET'>GET</span></td><td><code>/relatorios/contas.pdf · .csv</code></td><td class='perf'>A</td><td>Download do relatório (gerado sob demanda).</td><td class='small' style='white-space:nowrap'>RF-25</td></tr><tr><td><span class='m GET'>GET</span></td><td><code>/arquivos/{id}</code></td><td class='perf'>A</td><td>Download de arquivo gerado em storage/exports (confere permissão e validade).</td><td class='small' style='white-space:nowrap'>RF-25</td></tr><tr><td><span class='m GET'>GET</span></td><td><code>/auditoria</code></td><td class='perf'>A</td><td>Consulta paginada por período, usuário e conta.</td><td class='small' style='white-space:nowrap'>RF-24</td></tr><tr><td><span class='m GET'>GET</span></td><td><code>/health</code></td><td class='perf'>Público (local)</td><td>Saúde da API e do banco, para monitoramento.</td><td class='small' style='white-space:nowrap'><a href='#RNF-05'>RNF-05</a>, <a href='#RNF-20'>RNF-20</a></td></tr></tbody></table>
+<h3>9.3 Consulta incremental das filas</h3>
+<p>Os painéis chamam <code>GET /producao/cozinha?desde=&lt;carimbo&gt;</code> a cada 3 s. A resposta traz os lançamentos alterados depois do carimbo (novos, mudanças de status, estornos) e um novo carimbo. Para dez painéis isso dá cerca de três requisições por segundo, indexadas por <code>(status, preparo_cozinha, solicitado_em)</code>, o que cabe com folga no limite de 5 s do RNF-03 (ADR-08).</p>
+</section>
+
+<section id="s10"><h2><span class="n">10</span>Segurança</h2>
+<h3>10.1 Autenticação com JWT</h3>
+<table class='req compact'><thead><tr><th>Token</th><th>Formato e validade</th><th>Onde fica</th><th>Claims principais</th></tr></thead><tbody><tr><td>Access</td><td>JWT HS256, 15 min</td><td>Memória do JavaScript</td><td>sub, perfil, typ=access, iat, exp, jti</td></tr><tr><td>Refresh</td><td>Opaco (256 bits), 12 h; hash no banco</td><td>Cookie HttpOnly, Secure, SameSite=Strict, Path=/api/v1/auth</td><td>— (registro em refresh_token com família)</td></tr><tr><td>Operação (SF01)</td><td>JWT HS256, 2 min, uso único</td><td>Memória, enviado em X-Operation-Token</td><td>sub=operador, typ=op, acao, conta_id, jti</td></tr><tr><td>Elevação (SF02)</td><td>JWT HS256, 2 min, uso único</td><td>Memória, enviado em X-Elevation-Token</td><td>sub=admin, typ=elev, acao, alvo_id, motivo_hash, jti</td></tr><tr><td>Convite</td><td>Opaco, 24 h, uso único; hash no banco</td><td>Link enviado por e-mail</td><td>—</td></tr></tbody></table>
+<ul>
+<li>A chave de assinatura (<code>MYBAR_JWT_SECRET</code>, 32 bytes ou mais) fica só no arquivo de ambiente. Trocá-la invalida todas as sessões.</li>
+<li>O validador exige <code>typ</code> correto e algoritmo fixo (<code>algorithms=["HS256"]</code>). Um token de operação não serve como access, e vice-versa.</li>
+<li><b>Rotação do refresh:</b> cada uso gera um novo e marca o anterior como substituído. Se um refresh já usado for reapresentado, a família inteira é revogada e o usuário precisa entrar de novo.</li>
+<li>Inativar um usuário revoga todos os seus refresh tokens. O access atual expira em até 15 min, e cada requisição confere <code>usuario.ativo</code>, que fica em cache por requisição.</li>
+</ul>
+<h3>10.2 Autorização</h3>
+<ul>
+<li><b>RBAC no servidor:</b> toda rota declara <code>exigir_perfil(...)</code>. Rotas sem declaração são rejeitadas por um teste que percorre a aplicação.</li>
+<li><b>Autor e autorizador:</b> o perfil vem do usuário logado; o autor vem do token de operação; o autorizador vem do token de elevação. A auditoria grava todos.</li>
+<li><b>Regras de estado</b> (RN13: expediente aberto) são aplicadas nos serviços, não no frontend.</li>
+</ul>
+<h3>10.3 Credenciais (RN15, RNF-08)</h3>
+<ul>
+<li>Senha e PIN com Argon2id (pwdlib), parâmetros recomendados pela OWASP. Rehash automático quando os parâmetros mudam.</li>
+<li>Validação da senha: mínimo de 8 caracteres, letras e números, lista local de senhas comuns, sem nome ou e-mail.</li>
+<li>Bloqueio de 15 min após 5 falhas seguidas, contadas separadamente para senha e PIN.</li>
+<li>Limite de requisições (SlowAPI): 10/min por IP em <code>/auth/login</code>, <code>/auth/pin</code> e <code>/auth/elevar</code>.</li>
+<li>Mensagens de erro genéricas (“credenciais inválidas”), sem dizer se o usuário existe.</li>
+</ul>
+<h3>10.4 Transporte e navegador</h3>
+<ul>
+<li>HTTPS obrigatório (TLS 1.2+), redirecionamento da porta 80, HSTS.</li>
+<li>Content-Security-Policy <code>default-src 'self'</code>, sem scripts inline além do bloco de tema, autorizado por hash. Também <code>X-Content-Type-Options</code> e <code>frame-ancestors 'none'</code>.</li>
+<li>O cookie <code>SameSite=Strict</code> com mesma origem protege contra CSRF. As rotas de escrita também exigem o cabeçalho <code>Authorization</code>, que um formulário de terceiros não consegue enviar.</li>
+</ul>
+<h3>10.5 Auditoria (RF-24, RNF-10)</h3>
+<p><code>AuditoriaService.registrar()</code> é chamado pelos serviços na mesma transação da operação. Grava ação, entidade, valores antes e depois (JSON), usuário logado, autorizador, motivo, IP, navegador e <code>request_id</code>. Não existe rota de alteração ou exclusão, e o banco bloqueia essas operações por gatilho.</p>
+<h3 id="s10-6">10.6 Privacidade (RNF-12)</h3>
+<ul>
+<li>Os schemas de saída mascaram o CPF (<code>***.456.789-**</code>). O CPF completo só aparece na tela da própria conta, e esse acesso é auditado.</li>
+<li>O script <code>anonimizar_clientes.py</code> roda mensalmente via timer e anonimiza clientes sem conta há mais de 5 anos (nome e celular apagados, CPF substituído por hash).</li>
+<li>Logs técnicos não registram CPF, senha, PIN nem tokens (filtro no <code>core/logging.py</code>).</li>
+</ul>
+</section>
+
+<section id="s11"><h2><span class="n">11</span>Upload e download de arquivos</h2>
+<p>A ERS 2.0 prevê <b>download</b> do relatório em PDF e CSV (RF-25). Não há upload nos requisitos atuais. A estrutura abaixo atende ao download e deixa o upload pronto para uso futuro (por exemplo, fotos do cardápio) sem mudar a arquitetura (ADR-11).</p>
+<table class='req compact'><thead><tr><th>Pasta</th><th>Conteúdo</th><th>Retenção</th></tr></thead><tbody><tr><td>/var/lib/mybar/storage/exports/</td><td>Relatórios gerados quando o tamanho passa de 5 MB ou quando o usuário pede “gerar e baixar depois”.</td><td>24 h (limpeza por timer)</td></tr><tr><td>/var/lib/mybar/storage/uploads/</td><td>Reservado para arquivos enviados, organizados por finalidade/ano/mês.</td><td>Enquanto o registro existir</td></tr><tr><td>/var/lib/mybar/storage/tmp/</td><td>Arquivos temporários de geração.</td><td>1 h</td></tr></tbody></table>
+<ul>
+<li><b>Download:</b> relatórios pequenos são gerados em memória e enviados com <code>StreamingResponse</code> e <code>Content-Disposition: attachment</code>. Os maiores vão para <code>exports/</code> e são baixados por <code>GET /arquivos/{id}</code>, que confere permissão e validade.</li>
+<li><b>Upload (quando houver):</b> limite de 5 MB no Nginx e na API, lista de tipos permitidos conferida pelo conteúdo (não pela extensão), nome gerado (UUID), hash SHA-256 e metadados na tabela <code>arquivo</code>.</li>
+<li>A pasta <code>storage</code> fica fora da raiz do Nginx. Nenhum arquivo é servido diretamente; tudo passa pela API autorizada.</li>
+<li>O usuário de sistema <code>mybar</code> é o único com escrita na pasta, que entra no mesmo backup do banco.</li>
+</ul>
+</section>
+
+<section id="s12"><h2><span class="n">12</span>Implantação</h2>
+<h3>12.1 Topologia</h3>
+<figure><svg viewBox='0 0 940 520' role='img' aria-label='Diagrama de implantação' font-family='Inter, Segoe UI, Roboto, Arial, sans-serif' xmlns='http://www.w3.org/2000/svg'><defs>
+<marker id='arr' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='8' markerHeight='8' orient='auto-start-reverse'>
+<path d='M0,0 L10,5 L0,10 z' fill='#57606a'/></marker>
+<marker id='arrA' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='8' markerHeight='8' orient='auto-start-reverse'>
+<path d='M0,0 L10,5 L0,10 z' fill='#8a3b12'/></marker>
+</defs><rect x='20' y='40' width='170' height='70' rx='8' fill='#fff' stroke='#1f2328' stroke-width='1.5'/><text x='105.0' y='62' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>Smartphones</text><text x='105.0' y='80' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>garçons</text><rect x='20' y='140' width='170' height='70' rx='8' fill='#fff' stroke='#1f2328' stroke-width='1.5'/><text x='105.0' y='162' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>Tablets / TV</text><text x='105.0' y='180' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>cozinha e balcão</text><rect x='20' y='240' width='170' height='70' rx='8' fill='#fff' stroke='#1f2328' stroke-width='1.5'/><text x='105.0' y='262' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>Computador</text><text x='105.0' y='280' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>administração</text><rect x='220' y='140' width='110' height='70' rx='8' fill='#f6f8fa' stroke='#57606a' stroke-width='1.5'/><text x='275.0' y='162' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>Roteador</text><text x='275.0' y='180' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>Wi-Fi / LAN</text><line x1='190' y1='75' x2='220' y2='175' stroke='#57606a' stroke-width='1.4'/><line x1='190' y1='175' x2='220' y2='175' stroke='#57606a' stroke-width='1.4'/><line x1='190' y1='275' x2='220' y2='175' stroke='#57606a' stroke-width='1.4'/><rect x='360' y='16' width='560' height='440' rx='14' fill='#fbfbfc' stroke='#8a3b12' stroke-width='1.6'/><text x='640' y='40' text-anchor='middle' font-size='13' font-weight='700' fill='#8a3b12'>«servidor» mybar.local — Ubuntu Server LTS</text><rect x='380' y='60' width='250' height='80' rx='8' fill='#fff' stroke='#1f2328' stroke-width='1.5'/><text x='505.0' y='82' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>nginx.service</text><text x='505.0' y='100' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>:443 TLS · :80 → 443</text><text x='505.0' y='114' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>/ → /opt/mybar/frontend</text><rect x='650' y='60' width='250' height='80' rx='8' fill='#fdf3ea' stroke='#8a3b12' stroke-width='1.5'/><text x='775.0' y='82' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>mybar-api.service</text><text x='775.0' y='100' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>Gunicorn + workers Uvicorn</text><text x='775.0' y='114' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>127.0.0.1:8000</text><rect x='380' y='180' width='250' height='100' rx='8' fill='#fff' stroke='#1f2328' stroke-width='1.5'/><text x='505.0' y='202' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>/opt/mybar</text><text x='505.0' y='220' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>frontend/ (estáticos)</text><text x='505.0' y='234' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>backend/ + .venv/</text><text x='505.0' y='248' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>versão implantada (somente leitura)</text><rect x='650' y='180' width='250' height='100' rx='8' fill='#fff' stroke='#1f2328' stroke-width='1.5'/><text x='775.0' y='202' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>/var/lib/mybar</text><text x='775.0' y='220' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>db/mybar.db (SQLite, WAL)</text><text x='775.0' y='234' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>storage/{exports,uploads,tmp}</text><text x='775.0' y='248' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>backups/</text><rect x='380' y='320' width='250' height='100' rx='8' fill='#fff' stroke='#1f2328' stroke-width='1.5'/><text x='505.0' y='342' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>mybar-backup.timer</text><text x='505.0' y='360' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>a cada hora: backup online</text><text x='505.0' y='374' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>do SQLite + storage</text><text x='505.0' y='388' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>retenção 48 h / 30 d / 12 m</text><rect x='650' y='320' width='250' height='100' rx='8' fill='#fff' stroke='#1f2328' stroke-width='1.5'/><text x='775.0' y='342' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>/etc/mybar/mybar.env</text><text x='775.0' y='360' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>segredos e configuração</text><text x='775.0' y='374' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>permissão 600, usuário mybar</text><text x='775.0' y='388' text-anchor='middle' font-size='11.5' font-weight='400' fill='#57606a'>fora do repositório</text><line x1='330' y1='175' x2='376' y2='110' stroke='#57606a' stroke-width='1.5' marker-end='url(#arr)'/><text x='368' y='150' text-anchor='start' font-size='11' font-weight='400' fill='#1f2328'>HTTPS</text><line x1='630' y1='100' x2='646' y2='100' stroke='#57606a' stroke-width='1.5' marker-end='url(#arr)'/><line x1='775' y1='140' x2='775' y2='176' stroke='#57606a' stroke-width='1.5' marker-end='url(#arr)'/><line x1='630' y1='370' x2='720' y2='284' stroke='#57606a' stroke-width='1.5' marker-end='url(#arr)' stroke-dasharray='5 4'/><rect x='380' y='466' width='520' height='46' rx='8' fill='#f6f8fa' stroke='#57606a' stroke-width='1.5' stroke-dasharray='6 4'/><text x='640.0' y='488' text-anchor='middle' font-size='13.5' font-weight='700' fill='#1f2328'>Cópia externa dos backups (disco USB ou NAS) — diária</text></svg><figcaption>Figura 8 — Implantação no servidor local. Banco, aplicações e arquivos no mesmo host.</figcaption></figure>
+<h3>12.2 Serviços</h3>
+<div class="two"><div><h4>Nginx</h4><pre><code># /etc/nginx/sites-available/mybar (trecho)
+server {
+  listen 443 ssl http2;
+  server_name mybar.local;
+  ssl_certificate     /etc/mybar/tls/mybar.local.crt;
+  ssl_certificate_key /etc/mybar/tls/mybar.local.key;
+  ssl_protocols TLSv1.2 TLSv1.3;
+
+  add_header Strict-Transport-Security &quot;max-age=31536000&quot; always;
+  add_header Content-Security-Policy &quot;default-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; frame-ancestors &#x27;none&#x27;&quot; always;
+  add_header X-Content-Type-Options nosniff always;
+  add_header Referrer-Policy same-origin always;
+
+  root /opt/mybar/frontend;
+  location /          { try_files $uri $uri/ =404; }
+  location /api/      { proxy_pass http://127.0.0.1:8000;
+                        proxy_set_header X-Forwarded-For $remote_addr;
+                        proxy_set_header X-Forwarded-Proto https;
+                        client_max_body_size 5m; }
+  location /api/docs  { allow 192.168.0.0/16; deny all; proxy_pass http://127.0.0.1:8000; }
+}</code></pre></div><div><h4>API (systemd)</h4><pre><code># /etc/systemd/system/mybar-api.service
+[Unit]
+Description=MyBar API
+After=network.target
+
+[Service]
+User=mybar
+WorkingDirectory=/opt/mybar/backend
+EnvironmentFile=/etc/mybar/mybar.env
+ExecStart=/opt/mybar/backend/.venv/bin/gunicorn app.main:app \
+          -k uvicorn.workers.UvicornWorker -w 3 -b 127.0.0.1:8000
+Restart=always
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/mybar
+
+[Install]
+WantedBy=multi-user.target</code></pre></div></div>
+<ul>
+<li><b>Workers:</b> 3 workers Uvicorn sob Gunicorn. Com SQLite, mais workers não aumentam a vazão de escrita (risco R1).</li>
+<li><b>Contêineres (opcional, RNF-20):</b> o repositório inclui <code>compose.yaml</code> com dois serviços (<code>web</code> com Nginx e frontend, <code>api</code> com backend) e volumes ligados a <code>/var/lib/mybar</code>. Funciona com Podman ou Docker Engine.</li>
+<li><b>Atualização:</b> copiar a nova versão para <code>/opt/mybar/releases/&lt;versão&gt;</code>, rodar <code>alembic upgrade head</code> após backup, trocar o link simbólico <code>/opt/mybar/current</code> e reiniciar a API. Para voltar atrás, retorna-se o link e restaura-se o backup.</li>
+</ul>
+<h3>12.3 Certificado TLS na rede local</h3>
+<p>Como o servidor não tem nome público, gera-se uma autoridade certificadora interna (por exemplo, com <code>mkcert</code> ou <code>step-ca</code>, ambos open source) e um certificado para <code>mybar.local</code>. O certificado da CA é instalado uma vez em cada aparelho do estabelecimento. O roteador ou o mDNS (Avahi) resolve <code>mybar.local</code> para o IP fixo do servidor.</p>
+<h3 id="s12-4">12.4 Backup e restauração (RNF-07)</h3>
+<pre><code>#!/usr/bin/env bash
+# /opt/mybar/backend/scripts/backup.sh — executado por mybar-backup.timer (OnCalendar=hourly)
+set -euo pipefail
+TS=$(date +%Y%m%d-%H%M)
+DEST=/var/lib/mybar/backups
+sqlite3 /var/lib/mybar/db/mybar.db &quot;.backup &#x27;$DEST/mybar-$TS.db&#x27;&quot;     # cópia consistente com a base em uso
+tar -czf &quot;$DEST/storage-$TS.tar.gz&quot; -C /var/lib/mybar storage
+sqlite3 &quot;$DEST/mybar-$TS.db&quot; &quot;PRAGMA integrity_check&quot; | grep -q ok
+find &quot;$DEST&quot; -name &#x27;mybar-*.db&#x27; -mmin +2880 -not -name &#x27;*-0300.db&#x27; -delete   # mantém 48 h + diários
+# com PostgreSQL: pg_dump -Fc mybar &gt; &quot;$DEST/mybar-$TS.dump&quot;</code></pre>
+<ul>
+<li><b>Frequência:</b> a cada hora (RPO de 1 h). Retenção: 48 cópias horárias, 30 diárias e 12 mensais. Cópia diária para disco USB ou NAS.</li>
+<li><b>Restauração (RTO de 4 h):</b> parar a API, copiar o último <code>.db</code> íntegro para <code>db/mybar.db</code>, extrair o <code>storage</code>, iniciar a API e conferir <code>/health</code>. Testar a cada trimestre e registrar o teste.</li>
+</ul>
+<h3>12.5 Observabilidade</h3>
+<ul>
+<li>Logs JSON no journald com <code>request_id</code>, rota, status, duração e usuário. Sem dados pessoais.</li>
+<li><code>GET /health</code> verifica a conexão com o banco, o espaço em disco e a idade do último backup. Um timer local alerta o Administrador por e-mail se algo falhar.</li>
+<li>Métrica de latência p95 por rota calculada a partir dos logs, para acompanhar o RNF-02.</li>
+</ul>
+</section>
+
+<section id="s13"><h2><span class="n">13</span>Ambiente de desenvolvimento e qualidade</h2>
+<h3>13.1 Ambiente</h3>
+<p>Desenvolvimento em Linux, macOS ou Windows com WSL, usando Python 3.12+, Git, VS Code ou VSCodium, uv (ou pip + venv) e SQLite. Não é preciso instalar servidor de banco para começar.</p>
+<pre><code># preparar o ambiente (Linux, macOS ou WSL)
+git clone &lt;repositório&gt; mybar &amp;&amp; cd mybar/backend
+uv venv &amp;&amp; source .venv/bin/activate          # ou: python -m venv .venv
+uv pip install -e &quot;.[dev]&quot;                     # ou: pip install -e &quot;.[dev]&quot;
+cp .env.example .env                           # MYBAR_DATABASE_URL=sqlite:///./dev.db
+alembic upgrade head
+python scripts/criar_admin.py --email admin@exemplo.local
+uvicorn app.main:app --reload                  # API em http://127.0.0.1:8000/api/docs
+
+# frontend: servir a pasta com proxy para a API (Nginx local ou)
+python scripts/dev_server.py                   # estáticos + /api → :8000, mesma origem
+
+# qualidade
+ruff check . &amp;&amp; ruff format --check . &amp;&amp; mypy app
+pytest --cov=app/domain --cov=app/services --cov-fail-under=80
+bandit -r app &amp;&amp; pip-audit</code></pre>
+<h3>13.2 Estratégia de testes</h3>
+<table class='req compact'><thead><tr><th>Nível</th><th>Ferramenta</th><th>O que cobre</th><th>Meta</th></tr></thead><tbody><tr><td>Unidade</td><td>pytest</td><td>app/domain (regras puras, como RN08 e transições de estado) e serviços com repositórios em SQLite em memória.</td><td>≥ 80% de cobertura em domain e services (RNF-19)</td></tr><tr><td>Integração da API</td><td>pytest + httpx (TestClient)</td><td>Rotas, autenticação, perfis, tokens de operação e elevação, problem+json, migrações. Roda em SQLite e PostgreSQL.</td><td>Um teste por critério de aceitação da ERS</td></tr><tr><td>Arquitetura</td><td>pytest (inspeção de imports)</td><td>Regra de dependência entre camadas; toda rota declara perfil.</td><td>Zero violações</td></tr><tr><td>Ponta a ponta</td><td>Playwright</td><td>Fluxos principais UC01 a UC05 nos dois temas e em largura de 360 px.</td><td>Fluxos principais verdes</td></tr><tr><td>Desempenho</td><td>Locust</td><td>100 usuários simultâneos em perfil de pico (RNF-02, RNF-03).</td><td>p95 ≤ 2 s</td></tr><tr><td>Segurança</td><td>Bandit, pip-audit, OWASP ZAP</td><td>Código, dependências e varredura dinâmica (RNF-11).</td><td>Sem achados críticos ou altos</td></tr></tbody></table>
+<h3>13.3 Fluxo de trabalho</h3>
+<ul>
+<li>Branches curtas com pull request revisado; mensagens de commit no padrão Conventional Commits.</li>
+<li><b>pre-commit:</b> Ruff (lint e formatação), mypy, verificação de segredos.</li>
+<li><b>Integração contínua</b> (Forgejo/Gitea Actions ou Jenkins, com executor próprio): qualidade, testes nos dois bancos, cobertura, Bandit e pip-audit. A cada versão: ZAP e Playwright.</li>
+<li>Versões semânticas; changelog gerado a partir dos commits.</li>
+</ul>
+</section>
+
+<section id="s14"><h2><span class="n">14</span>Decisões arquiteturais (ADRs)</h2>
+<article class='uc' id='ADR-01'><h4><span class='id'>ADR-01</span> Monólito em camadas com frontend separado <span class='adr-st'>Aceita</span></h4>
+<table class='kv'><tr><th>Contexto</th><td colspan='3'>O cliente pediu arquitetura monolítica, um servidor local e equipe pequena. O domínio tem um único contexto de negócio, fortemente transacional.</td></tr><tr><th>Decisão</th><td colspan='3'>Um único backend implantável (FastAPI) organizado em camadas, mais um frontend estático servido pelo Nginx na mesma origem.</td></tr><tr><th>Consequências</th><td colspan='3'>Implantação e depuração simples, transações locais ao banco. Escala só verticalmente, o que basta para um estabelecimento (RNF-02). Os limites entre módulos são mantidos por convenção e testes de dependência.</td></tr></table></article><article class='uc' id='ADR-02'><h4><span class='id'>ADR-02</span> Frontend em HTML/JS puro com Bootstrap, sem framework SPA <span class='adr-st'>Aceita</span></h4>
+<table class='kv'><tr><th>Contexto</th><td colspan='3'>Stack definida pelo cliente; telas são formulários e listas; o servidor não tem acesso garantido à internet.</td></tr><tr><th>Decisão</th><td colspan='3'>Páginas HTML independentes com módulos ES nativos, Bootstrap e ícones copiados para vendor/. Sem etapa de build.</td></tr><tr><th>Consequências</th><td colspan='3'>Curva de aprendizado baixa e nenhuma dependência de CDN. Algum código de renderização repetido, mitigado pelo núcleo JS compartilhado (seção 6).</td></tr></table></article><article class='uc' id='ADR-03'><h4><span class='id'>ADR-03</span> SQLAlchemy síncrono <span class='adr-st'>Aceita</span></h4>
+<table class='kv'><tr><th>Contexto</th><td colspan='3'>SQLite não se beneficia de E/S assíncrona; a carga é de dezenas de requisições por segundo.</td></tr><tr><th>Decisão</th><td colspan='3'>Rotas def (não async) e Session síncrona do SQLAlchemy 2.0; o FastAPI executa-as no pool de threads.</td></tr><tr><th>Consequências</th><td colspan='3'>Código mais simples e depurável, mesmo driver em testes e produção. Migrar para AsyncSession depois é possível, mas não está previsto.</td></tr></table></article><article class='uc' id='ADR-04'><h4><span class='id'>ADR-04</span> SQLite no protótipo, banco trocável via ORM <span class='adr-st'>Aceita</span></h4>
+<table class='kv'><tr><th>Contexto</th><td colspan='3'>Pedido do cliente. O ERS (RNF-18) cita PostgreSQL ou MySQL.</td></tr><tr><th>Decisão</th><td colspan='3'>SQLite em modo WAL no protótipo e homologação. Produção recomendada: PostgreSQL. A troca é feita por DATABASE_URL + alembic upgrade head.</td></tr><tr><th>Consequências</th><td colspan='3'>Proposta de ajuste no RNF-18 do ERS: “SQLite no protótipo; PostgreSQL ou MySQL em produção”. Só são usados recursos suportados pelos três bancos; os índices parciais têm alternativa para MySQL (seção 8.4).</td></tr></table></article><article class='uc' id='ADR-05'><h4><span class='id'>ADR-05</span> Dinheiro em centavos inteiros e percentuais em pontos-base <span class='adr-st'>Aceita</span></h4>
+<table class='kv'><tr><th>Contexto</th><td colspan='3'>SQLite não tem tipo decimal exato; float causa erro de arredondamento.</td></tr><tr><th>Decisão</th><td colspan='3'>Colunas *_centavos INTEGER e percentual_servico_bp INTEGER (1000 = 10,00%). Conversão para R$ só na camada de contratos e no frontend.</td></tr><tr><th>Consequências</th><td colspan='3'>Cálculos exatos e idênticos em qualquer banco (AD-02). Exige disciplina na serialização, coberta por testes.</td></tr></table></article><article class='uc' id='ADR-06'><h4><span class='id'>ADR-06</span> JWT de acesso curto + refresh rotativo em cookie HttpOnly <span class='adr-st'>Aceita</span></h4>
+<table class='kv'><tr><th>Contexto</th><td colspan='3'>API sem estado, aparelhos compartilhados, risco de XSS no frontend.</td></tr><tr><th>Decisão</th><td colspan='3'>Access token de 15 min (só em memória no navegador); refresh token opaco de 12 h em cookie HttpOnly, Secure e SameSite=Strict, rotacionado a cada uso, com detecção de reutilização por família.</td></tr><tr><th>Consequências</th><td colspan='3'>Roubo de token via JavaScript não dá sessão longa; logout e inativação de usuário revogam o refresh. Cada página recarregada faz um /auth/refresh.</td></tr></table></article><article class='uc' id='ADR-07'><h4><span class='id'>ADR-07</span> Token de operação (PIN) e token de elevação (Administrador) <span class='adr-st'>Aceita</span></h4>
+<table class='kv'><tr><th>Contexto</th><td colspan='3'>SF01 e SF02 do ERS: identificar o autor em aparelho compartilhado e autorizar estornos.</td></tr><tr><th>Decisão</th><td colspan='3'>JWTs de propósito único (typ=op ou elev), validade de 2 min, ligados a uma ação e de uso único (jti registrado).</td></tr><tr><th>Consequências</th><td colspan='3'>Separa “quem está logado” de “quem executou”; a auditoria grava os dois. Uma chamada extra por operação.</td></tr></table></article><article class='uc' id='ADR-08'><h4><span class='id'>ADR-08</span> Atualização das filas por consulta incremental <span class='adr-st'>Aceita</span></h4>
+<table class='kv'><tr><th>Contexto</th><td colspan='3'>RNF-03 exige até 5 s; EventSource não envia cabeçalho Authorization.</td></tr><tr><th>Decisão</th><td colspan='3'>Polling a cada 3 s com parâmetro desde= (carimbo de alteração), devolvendo só as mudanças.</td></tr><tr><th>Consequências</th><td colspan='3'>Simples, funciona com JWT e atrás do Nginx sem configuração especial. Server-Sent Events ou WebSocket ficam como evolução.</td></tr></table></article><article class='uc' id='ADR-09'><h4><span class='id'>ADR-09</span> Erros no formato RFC 9457 (problem+json) <span class='adr-st'>Aceita</span></h4>
+<table class='kv'><tr><th>Contexto</th><td colspan='3'>O frontend precisa exibir mensagens consistentes para regras violadas (RN).</td></tr><tr><th>Decisão</th><td colspan='3'>Exceções de domínio com código (ex.: RN01_CPF_COM_CONTA_ABERTA) convertidas por handler único em application/problem+json.</td></tr><tr><th>Consequências</th><td colspan='3'>Mensagens padronizadas e testáveis; o código da regra aparece para o suporte.</td></tr></table></article><article class='uc' id='ADR-10'><h4><span class='id'>ADR-10</span> Implantação nativa com systemd; contêineres como opção <span class='adr-st'>Aceita</span></h4>
+<table class='kv'><tr><th>Contexto</th><td colspan='3'>Servidor local único; a equipe do estabelecimento não opera orquestradores.</td></tr><tr><th>Decisão</th><td colspan='3'>Nginx e Gunicorn/Uvicorn como serviços systemd. Um compose.yaml (Podman/Docker) é mantido no repositório para quem preferir contêineres (RNF-20).</td></tr><tr><th>Consequências</th><td colspan='3'>Menos peças em produção; as duas formas usam os mesmos diretórios de dados.</td></tr></table></article><article class='uc' id='ADR-11'><h4><span class='id'>ADR-11</span> Arquivos no sistema de arquivos local, metadados no banco <span class='adr-st'>Aceita</span></h4>
+<table class='kv'><tr><th>Contexto</th><td colspan='3'>Exportações do relatório (RF-25) e possíveis uploads futuros.</td></tr><tr><th>Decisão</th><td colspan='3'>Diretório /var/lib/mybar/storage fora da raiz web, nomes gerados (UUID), download só pela API com autorização.</td></tr><tr><th>Consequências</th><td colspan='3'>Backup único cobre banco e arquivos. Não serve múltiplos servidores, o que está fora do escopo.</td></tr></table></article>
+</section>
+
+<section id="s15"><h2><span class="n">15</span>Rastreabilidade</h2>
+<h3>15.1 Requisitos não funcionais → táticas</h3>
+<table class='req compact'><thead><tr><th>RNF</th><th>Requisito</th><th>Tática / decisão</th><th>Seção</th></tr></thead><tbody><tr><td><span class='id' id='RNF-01'>RNF-01</span></td><td>Plataforma responsiva</td><td>Bootstrap 5.3 com grade responsiva; telas operacionais testadas a partir de 360 px.</td><td>6</td></tr><tr><td><span class='id' id='RNF-02'>RNF-02</span></td><td>Tempo de resposta</td><td>Rotas síncronas leves, índices compostos, paginação no servidor, 2–4 workers.</td><td>5, 8, 12</td></tr><tr><td><span class='id' id='RNF-03'>RNF-03</span></td><td>Atualização das filas</td><td>Polling incremental de 3 s (ADR-08).</td><td>9.3</td></tr><tr><td><span class='id' id='RNF-04'>RNF-04</span></td><td>Relatórios</td><td>Agregações SUM/COUNT no banco por tipo e forma de pagamento; índice em data de fechamento.</td><td>8</td></tr><tr><td><span class='id' id='RNF-05'>RNF-05</span></td><td>Disponibilidade</td><td>systemd com Restart=always, /health monitorado, banco local sem dependência de rede externa.</td><td>12</td></tr><tr><td><span class='id' id='RNF-06'>RNF-06</span></td><td>Integridade transacional</td><td>Uma transação por requisição de escrita; versão otimista na conta; bloqueio de linha no PostgreSQL.</td><td>5.3, 8</td></tr><tr><td><span class='id' id='RNF-07'>RNF-07</span></td><td>Cópias de segurança</td><td>Timer horário com backup online do SQLite (RPO 1 h); restauração documentada (RTO 4 h).</td><td>12.4</td></tr><tr><td><span class='id' id='RNF-08'>RNF-08</span></td><td>Credenciais e tráfego</td><td>Argon2id (pwdlib); TLS 1.2+ no Nginx com HSTS.</td><td>10</td></tr><tr><td><span class='id' id='RNF-09'>RNF-09</span></td><td>Controle de acesso</td><td>Dependência exigir_perfil() em toda rota; access 15 min; inatividade de 30 min no frontend.</td><td>10</td></tr><tr><td><span class='id' id='RNF-10'>RNF-10</span></td><td>Auditoria</td><td>Tabela auditoria sem rotas de alteração; gatilho no banco impede UPDATE/DELETE.</td><td>8, 10.5</td></tr><tr><td><span class='id' id='RNF-11'>RNF-11</span></td><td>Vulnerabilidades</td><td>Bandit, pip-audit e ZAP na integração contínua; checklist ASVS L1.</td><td>13</td></tr><tr><td><span class='id' id='RNF-12'>RNF-12</span></td><td>LGPD</td><td>CPF mascarado nos schemas de saída; tarefa de anonimização; acesso ao CPF completo auditado.</td><td>10.6</td></tr><tr><td><span class='id' id='RNF-13'>RNF-13/14</span></td><td>Aprendizado e eficiência</td><td>Página inicial por perfil, lançamento com busca e teclado numérico, modal de PIN reutilizável.</td><td>6</td></tr><tr><td><span class='id' id='RNF-15'>RNF-15</span></td><td>Acessibilidade</td><td>Componentes Bootstrap acessíveis, contraste conferido nos dois temas, foco visível.</td><td>6.3</td></tr><tr><td><span class='id' id='RNF-16'>RNF-16</span></td><td>Localização</td><td>Intl.NumberFormat/DateTimeFormat pt-BR; datas em UTC no banco, exibidas no fuso configurado.</td><td>6, 8</td></tr><tr><td><span class='id' id='RNF-17'>RNF-17</span></td><td>Arquitetura e OpenAPI</td><td>Frontend separado da API; OpenAPI 3 gerada pelo FastAPI em /api/docs.</td><td>4, 9</td></tr><tr><td><span class='id' id='RNF-18'>RNF-18</span></td><td>Banco de dados</td><td>SQLAlchemy + Alembic; ver ADR-04 sobre o SQLite.</td><td>8</td></tr><tr><td><span class='id' id='RNF-19'>RNF-19</span></td><td>Testes</td><td>pytest com cobertura ≥ 80% em app/domain e app/services.</td><td>13</td></tr><tr><td><span class='id' id='RNF-20'>RNF-20</span></td><td>Implantação e observabilidade</td><td>systemd ou contêineres (ADR-10); logs JSON com request_id.</td><td>12</td></tr></tbody></table>
+<h3>15.2 Requisitos funcionais → componentes</h3>
+<p>A tabela da seção 5.2 liga cada módulo do backend aos casos de uso e RFs; a seção 9.2 liga cada endpoint ao RF que ele atende; a seção 6.4 liga cada página do frontend à tela (Tnn) e ao caso de uso da ERS.</p>
+</section>
+
+<section id="s16"><h2><span class="n">16</span>Riscos e dívidas técnicas</h2>
+<table class='req compact'><thead><tr><th>ID</th><th>Risco</th><th>Impacto</th><th>Mitigação</th></tr></thead><tbody><tr><td><span class='id'>R1</span></td><td>Contenção de escrita no SQLite em horário de pico (um escritor por vez).</td><td>Média</td><td>WAL, busy_timeout de 5 s, transações curtas. Gatilho de migração: p95 acima de 2 s em teste de carga → PostgreSQL.</td></tr><tr><td><span class='id'>R2</span></td><td>Diferenças de comportamento entre SQLite e PostgreSQL/MySQL (ordenação, acentos, índices parciais).</td><td>Média</td><td>Suíte de integração executada também contra PostgreSQL na integração contínua; busca sem acento por coluna normalizada.</td></tr><tr><td><span class='id'>R3</span></td><td>Perda de dados por falha de disco no servidor único.</td><td>Alta</td><td>Backup horário, cópia diária externa, teste trimestral de restauração.</td></tr><tr><td><span class='id'>R4</span></td><td>XSS no frontend sem framework (inserção de HTML).</td><td>Média</td><td>Renderização só com textContent ou função escapar(); CSP restritiva no Nginx.</td></tr><tr><td><span class='id'>R5</span></td><td>Aparelho compartilhado deixado logado.</td><td>Média</td><td>Logout por inatividade; operações sensíveis exigem PIN de qualquer forma (ADR-07).</td></tr><tr><td><span class='id'>R6</span></td><td>Certificado TLS local não confiável nos aparelhos.</td><td>Baixa</td><td>CA interna instalada nos dispositivos do estabelecimento (procedimento na seção 12.3).</td></tr></tbody></table>
+<div class="callout"><b>Ajuste proposto na ERS:</b> atualizar o RNF-18 para “SQLite no protótipo e homologação; PostgreSQL (recomendado) ou MySQL/MariaDB em produção”, conforme ADR-04.</div>
+</section>
+
+<section id="apA"><h2>Apêndice A · Glossário</h2>
+<table class='req compact'><thead><tr><th>Termo</th><th>Definição</th></tr></thead><tbody><tr><td><strong>ADR</strong></td><td>Architecture Decision Record — registro curto de uma decisão de arquitetura, com contexto e consequências.</td></tr><tr><td><strong>C4</strong></td><td>Modelo de diagramas em níveis: contexto, contêineres, componentes e código.</td></tr><tr><td><strong>Contêiner (C4)</strong></td><td>Unidade executável ou armazenamento de dados (aplicação, banco, diretório), não necessariamente um contêiner Docker.</td></tr><tr><td><strong>JWT</strong></td><td>JSON Web Token — token assinado com declarações (claims) sobre o usuário e a validade.</td></tr><tr><td><strong>Access / refresh token</strong></td><td>Token de curta duração usado em cada chamada / token de longa duração usado só para obter novo access token.</td></tr><tr><td><strong>Token de operação</strong></td><td>JWT de 2 min e uso único, obtido com PIN, que identifica o autor de uma operação (SF01).</td></tr><tr><td><strong>Token de elevação</strong></td><td>JWT de 2 min e uso único, obtido com senha de Administrador, que autoriza estornos e exclusões (SF02).</td></tr><tr><td><strong>ORM</strong></td><td>Object-Relational Mapping — mapeamento entre classes Python e tabelas do banco (SQLAlchemy).</td></tr><tr><td><strong>WAL</strong></td><td>Write-Ahead Logging — modo do SQLite que permite leituras concorrentes durante uma escrita.</td></tr><tr><td><strong>RBAC</strong></td><td>Controle de acesso baseado em perfis.</td></tr><tr><td><strong>Pontos-base (bp)</strong></td><td>Centésimos de ponto percentual: 1000 bp = 10,00%.</td></tr><tr><td><strong>RFC 9457</strong></td><td>Padrão de resposta de erro HTTP em JSON (problem details).</td></tr></tbody></table>
+<p class="small">Os termos de negócio (conta, comanda, lançamento, estorno, expediente etc.) seguem o glossário da ERS 2.0, Apêndice B.</p>
+</section>
+
+<footer>MyBar — Documento de Arquitetura de Software · versão 1.0 · Fictícia Soluções em Informática · Teresina – PI · Dezembro de 2026</footer>
+</main></div>
+</body></html>

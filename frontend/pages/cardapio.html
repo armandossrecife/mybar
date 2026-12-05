@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cardápio · MyBar</title>
+  <script src="/assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body>
+  <nav id="topo"></nav>
+  <main class="container-xl py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h1 class="h3 mb-0">Itens do cardápio <small class="text-body-secondary fs-6">UC06</small></h1>
+      <button id="novo" class="btn btn-mybar"><i class="bi bi-plus-lg" aria-hidden="true"></i> Novo item</button>
+    </div>
+    <form id="filtros" class="card card-body mb-3">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-5"><label class="form-label" for="f-descricao">Descrição ou código</label>
+          <input id="f-descricao" class="form-control"></div>
+        <div class="col-6 col-md-3"><label class="form-label" for="f-tipo">Tipo</label><select id="f-tipo" class="form-select"></select></div>
+        <div class="col-6 col-md-2"><label class="form-label" for="f-ativo">Situação</label>
+          <select id="f-ativo" class="form-select"><option value="true">Ativos</option><option value="false">Inativos</option><option value="">Todos</option></select></div>
+        <div class="col-md-2 d-grid"><button class="btn btn-outline-primary" type="submit">Pesquisar</button></div>
+      </div>
+    </form>
+    <div class="card"><div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>Código</th><th>Descrição</th><th>Tipo</th><th class="text-end">Preço</th>
+          <th class="text-end">Taxa</th><th>Situação</th><th class="text-end">Ações</th></tr></thead>
+        <tbody id="tabela"></tbody>
+      </table>
+    </div></div>
+  </main>
+  <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script type="module" src="/assets/js/pages/cardapio.js"></script>
+</body>
+</html>

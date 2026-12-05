@@ -1,0 +1,26 @@
+[project]
+name = "mybar-backend"
+version = "1.0.0"
+description = "API REST do MyBar — Sistema Gerenciador de Bares e Restaurantes"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["B008", "UP046"]  # Depends() em padrões é o idioma do FastAPI; Generic mantido por legibilidade
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/main.py"]
+
+[tool.ruff.lint.isort]
+known-third-party = ["alembic"]

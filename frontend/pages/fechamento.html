@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fechamento · MyBar</title>
+  <script src="/assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body>
+  <nav id="topo"></nav>
+  <main class="container-xl py-4">
+    <a id="voltar" class="small"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar à conta</a>
+    <h1 class="h3 my-2">Fechamento · comanda <span id="numero">…</span> <small class="text-body-secondary fs-6">UC03</small></h1>
+    <div class="text-body-secondary mb-3" id="cliente"></div>
+
+    <div class="row g-3">
+      <section class="col-lg-6" aria-labelledby="t-resumo">
+        <div class="card">
+          <div class="card-header"><h2 class="h6 mb-0" id="t-resumo">Consumo por tipo</h2></div>
+          <table class="table mb-0 tabular">
+            <tbody id="por-tipo"></tbody>
+            <tfoot>
+              <tr><th>Subtotal</th><td class="text-end" id="subtotal"></td></tr>
+              <tr><th>Taxa de serviço
+                <button id="dispensar" class="btn btn-sm btn-link p-0 ms-2">dispensar</button></th>
+                <td class="text-end" id="taxa"></td></tr>
+              <tr class="linha-total"><th>Total</th><td class="text-end fw-bold" id="total"></td></tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <section class="col-lg-6" aria-labelledby="t-pag">
+        <div class="card mb-3">
+          <div class="card-header"><h2 class="h6 mb-0" id="t-pag">Pagamentos</h2></div>
+          <table class="table table-sm mb-0 tabular">
+            <thead><tr><th>Forma</th><th>Hora</th><th class="text-end">Valor</th><th></th></tr></thead>
+            <tbody id="pagamentos"></tbody>
+          </table>
+          <div class="card-body border-top d-flex justify-content-between align-items-center">
+            <span>Saldo a pagar</span><span class="fs-4 fw-bold text-mybar tabular" id="saldo"></span>
+          </div>
+        </div>
+
+        <form id="form-pagamento" class="card card-body mb-3" novalidate>
+          <div class="row g-2 align-items-end">
+            <div class="col-sm-5"><label class="form-label" for="forma">Forma</label>
+              <select id="forma" class="form-select">
+                <option value="PIX">Pix</option><option value="CREDITO">Cartão de crédito</option>
+                <option value="DEBITO">Cartão de débito</option><option value="DINHEIRO">Dinheiro</option>
+              </select></div>
+            <div class="col-6 col-sm-3"><label class="form-label" for="valor">Valor (R$)</label>
+              <input id="valor" class="form-control text-end" inputmode="decimal" required></div>
+            <div class="col-6 col-sm-4 d-none" id="grupo-recebido"><label class="form-label" for="recebido">Recebido (R$)</label>
+              <input id="recebido" class="form-control text-end" inputmode="decimal"></div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <span id="troco" class="text-success fw-semibold"></span>
+            <button class="btn btn-primary" type="submit" id="registrar">Registrar pagamento</button>
+          </div>
+        </form>
+
+        <button id="concluir" class="btn btn-success btn-lg w-100" disabled>
+          <i class="bi bi-check2-circle" aria-hidden="true"></i> Concluir fechamento</button>
+      </section>
+    </div>
+  </main>
+  <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script type="module" src="/assets/js/pages/fechamento.js"></script>
+</body>
+</html>

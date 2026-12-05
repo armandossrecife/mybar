@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relatório · MyBar</title>
+  <script src="/assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body>
+  <nav id="topo"></nav>
+  <main class="container-xl py-4">
+    <h1 class="h3 mb-3">Relatório de contas <small class="text-body-secondary fs-6">UC10</small></h1>
+    <form id="form-periodo" class="card card-body mb-3 no-print">
+      <div class="row g-2 align-items-end">
+        <div class="col-6 col-md-3"><label for="inicio" class="form-label">Início</label><input id="inicio" type="date" class="form-control" required></div>
+        <div class="col-6 col-md-3"><label for="fim" class="form-label">Fim</label><input id="fim" type="date" class="form-control" required></div>
+        <div class="col-md-6 d-flex gap-2">
+          <button type="submit" class="btn btn-primary" id="gerar"><i class="bi bi-bar-chart" aria-hidden="true"></i> Gerar</button>
+          <button type="button" class="btn btn-outline-secondary" id="csv"><i class="bi bi-filetype-csv" aria-hidden="true"></i> CSV</button>
+          <button type="button" class="btn btn-outline-secondary" id="pdf"><i class="bi bi-filetype-pdf" aria-hidden="true"></i> PDF</button>
+        </div>
+      </div>
+    </form>
+
+    <div id="resultado" class="d-none">
+      <div class="row g-3 mb-3" id="kpis"></div>
+      <div class="row g-3">
+        <div class="col-lg-6"><div class="card"><div class="card-header"><h2 class="h6 mb-0">Faturamento por tipo de item</h2></div>
+          <table class="table mb-0 tabular"><tbody id="por-tipo"></tbody></table></div></div>
+        <div class="col-lg-6"><div class="card"><div class="card-header"><h2 class="h6 mb-0">Por forma de pagamento</h2></div>
+          <table class="table mb-0 tabular"><tbody id="por-forma"></tbody></table></div></div>
+        <div class="col-12"><div class="card"><div class="card-header"><h2 class="h6 mb-0">Indicadores de controle</h2></div>
+          <table class="table mb-0 tabular"><tbody id="controle"></tbody></table></div></div>
+      </div>
+      <p class="small text-body-secondary mt-3" id="conferencia"></p>
+    </div>
+  </main>
+  <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script type="module" src="/assets/js/pages/relatorio.js"></script>
+</body>
+</html>

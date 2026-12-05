@@ -1,0 +1,19 @@
+{
+  "name": "mybar-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Frontend do MyBar: HTML, CSS, JavaScript e Bootstrap 5.3 (sem etapa de build)",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "test": "node --test \"tests/unit/**/*.test.js\"",
+    "test:e2e": "playwright test",
+    "test:all": "npm test && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

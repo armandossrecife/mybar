@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema-padrao="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cozinha · MyBar</title>
+  <script src="/assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body class="painel">
+  <nav id="topo"></nav>
+  <main class="container-fluid py-3 px-lg-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h1 class="h3 mb-0">Fila da cozinha <small class="text-body-secondary fs-6">UC04</small></h1>
+      <div class="d-flex align-items-center gap-2">
+        <label class="visually-hidden" for="filtro-comanda">Filtrar por comanda</label>
+        <input id="filtro-comanda" class="form-control form-control-sm campo-curto" placeholder="Comanda" inputmode="numeric">
+        <span class="small text-body-secondary" id="atualizado" aria-live="polite"></span>
+      </div>
+    </div>
+    <div class="row g-3">
+      <section class="col-md-6" aria-labelledby="t-sol">
+        <h2 class="h5" id="t-sol">Solicitados <span class="badge text-bg-secondary" id="n-sol">0</span></h2>
+        <div class="painel-coluna d-grid gap-2 align-content-start" id="col-solicitados"></div>
+      </section>
+      <section class="col-md-6" aria-labelledby="t-prep">
+        <h2 class="h5" id="t-prep">Em preparo <span class="badge text-bg-warning" id="n-prep">0</span></h2>
+        <div class="painel-coluna d-grid gap-2 align-content-start" id="col-preparo"></div>
+      </section>
+    </div>
+  </main>
+  <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script type="module" src="/assets/js/pages/cozinha.js"></script>
+</body>
+</html>

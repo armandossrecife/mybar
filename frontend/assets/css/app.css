@@ -1,0 +1,65 @@
+/* Ajustes do MyBar sobre o Bootstrap 5.3. As cores próprias são definidas para os dois temas. */
+:root,
+[data-bs-theme="light"] {
+  --mybar-acento: #8a3b12;
+  --mybar-acento-suave: #fdf3ea;
+  --bs-link-color-rgb: 138, 59, 18;
+  --bs-link-hover-color-rgb: 110, 47, 14;
+}
+
+[data-bs-theme="dark"] {
+  --mybar-acento: #f0a36b;
+  --mybar-acento-suave: #3a2416;
+  --bs-link-color-rgb: 240, 163, 107;
+  --bs-link-hover-color-rgb: 247, 190, 148;
+}
+
+.text-mybar { color: var(--mybar-acento) !important; }
+.bg-mybar-suave { background: var(--mybar-acento-suave) !important; }
+
+.btn-mybar {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: #8a3b12;
+  --bs-btn-border-color: #8a3b12;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #6e2f0e;
+  --bs-btn-hover-border-color: #6e2f0e;
+  --bs-btn-active-bg: #5c270c;
+  --bs-btn-focus-shadow-rgb: 138, 59, 18;
+}
+
+body { min-height: 100vh; }
+.tabular { font-variant-numeric: tabular-nums; }
+.table td, .table th { vertical-align: middle; }
+:focus-visible { outline: 3px solid var(--mybar-acento); outline-offset: 2px; }
+
+/* Login */
+.tela-login { min-height: 100vh; display: grid; place-items: center; background: var(--mybar-acento-suave); }
+.tela-login .card { width: min(420px, 92vw); }
+
+/* Totais da conta */
+.totais dt { font-weight: 400; color: var(--bs-secondary-color); }
+.totais dd { text-align: right; margin-bottom: .25rem; }
+.totais .saldo { font-size: 1.35rem; font-weight: 700; color: var(--mybar-acento); }
+
+/* Painéis de fila (cozinha e balcão) */
+.painel-coluna { min-height: 60vh; }
+.cartao-pedido { border-left: 6px solid var(--bs-secondary-border-subtle); }
+.cartao-pedido.EM_PREPARO { border-left-color: var(--bs-warning); }
+.cartao-pedido.PRONTO { border-left-color: var(--bs-info); }
+.cartao-pedido .item { font-size: 1.15rem; font-weight: 600; }
+.cartao-pedido .atrasado { color: var(--bs-danger); font-weight: 700; }
+body.painel .cartao-pedido .item { font-size: 1.35rem; }
+
+.busca-resultados { max-height: 280px; overflow-y: auto; }
+.lista-pedido td:first-child { width: 6rem; }
+
+@media print {
+  .navbar, .no-print, .btn { display: none !important; }
+}
+.campo-curto { width: 7rem; }
+
+/* Cabeçalhos e totais de tabela que acompanham o tema (table-light é fixo no claro) */
+.table > thead > tr > th { background: var(--bs-tertiary-bg); }
+.table > tbody > tr.linha-total > *, .table > tfoot > tr.linha-total > * { background: var(--bs-tertiary-bg); font-weight: 700; }
+.navbar .nav-link { white-space: nowrap; }

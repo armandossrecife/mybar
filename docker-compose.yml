@@ -1,0 +1,61 @@
+# MyBar — três contêineres no mesmo servidor local:
+#   frontend (Nginx + HTML/CSS/JS/Bootstrap)  →  backend (FastAPI)  →  db (PostgreSQL)
+# Uso: cp .env.example .env  &&  docker compose up -d --build  →  http://localhost:8080
+name: mybar
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-mybar}
+      POSTGRES_USER: ${POSTGRES_USER:-mybar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no arquivo .env}
+      TZ: ${MYBAR_TIMEZONE:-America/Fortaleza}
+    volumes:
+      - dados-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    networks: [interna]
+
+  backend:
+    build: ./backend
+    environment:
+      MYBAR_AMBIENTE: producao
+      MYBAR_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-mybar}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-mybar}
+      MYBAR_JWT_SECRET: ${MYBAR_JWT_SECRET:?defina MYBAR_JWT_SECRET no arquivo .env (32+ caracteres)}
+      MYBAR_COOKIE_SECURE: ${MYBAR_COOKIE_SECURE:-false}
+      MYBAR_TIMEZONE: ${MYBAR_TIMEZONE:-America/Fortaleza}
+      MYBAR_SEED_DEMO: ${MYBAR_SEED_DEMO:-true}
+      MYBAR_ADMIN_EMAIL: ${MYBAR_ADMIN_EMAIL:-admin@mybar.local}
+      MYBAR_ADMIN_SENHA: ${MYBAR_ADMIN_SENHA:-Gestao#2026}
+      MYBAR_ADMIN_PIN: ${MYBAR_ADMIN_PIN:-9071}
+      MYBAR_WORKERS: ${MYBAR_WORKERS:-3}
+      MYBAR_STORAGE_DIR: /data/storage
+    volumes:
+      - arquivos:/data/storage
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks: [interna]
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "${MYBAR_PORTA:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    networks: [interna]
+
+volumes:
+  dados-postgres:
+  arquivos:
+
+networks:
+  interna:

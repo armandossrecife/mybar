@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configuração · MyBar</title>
+  <script src="/assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body>
+  <nav id="topo"></nav>
+  <main class="container-xl py-4">
+    <h1 class="h3 mb-3">Configuração <small class="text-body-secondary fs-6">UC09</small></h1>
+    <div class="row g-3">
+      <section class="col-lg-5" aria-labelledby="t-exp">
+        <div class="card h-100">
+          <div class="card-header"><h2 class="h6 mb-0" id="t-exp">Expediente</h2></div>
+          <div class="card-body">
+            <p class="fs-5 mb-1" id="modo">…</p>
+            <p class="text-body-secondary small" id="detalhe-expediente"></p>
+            <p class="small">Com o expediente aberto o sistema fica em <b>modo Atendimento</b>: contas, lançamentos e filas funcionam (RN13).
+              Só é possível encerrar sem contas abertas (RN14).</p>
+            <button id="abrir" class="btn btn-success d-none"><i class="bi bi-play-circle" aria-hidden="true"></i> Abrir expediente</button>
+            <button id="encerrar" class="btn btn-outline-danger d-none"><i class="bi bi-stop-circle" aria-hidden="true"></i> Encerrar expediente</button>
+          </div>
+        </div>
+      </section>
+      <section class="col-lg-7" aria-labelledby="t-cat">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h6 mb-0" id="t-cat">Categorias de ingresso (RF-20)</h2>
+            <button id="nova-categoria" class="btn btn-sm btn-mybar"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nova</button>
+          </div>
+          <table class="table table-hover mb-0">
+            <thead><tr><th>Nome</th><th class="text-end">Valor</th><th>Padrão</th><th>Situação</th><th></th></tr></thead>
+            <tbody id="categorias"></tbody>
+          </table>
+          <div class="card-footer small text-body-secondary">Valor R$ 0,00 (cortesia) exige autorização do Administrador na abertura da conta.
+            Novos valores valem só para contas abertas depois da alteração.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script type="module" src="/assets/js/pages/configuracao.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Auditoria · MyBar</title>
+  <script src="/assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body>
+  <nav id="topo"></nav>
+  <main class="container-xl py-4">
+    <h1 class="h3 mb-3">Trilha de auditoria <small class="text-body-secondary fs-6">RF-24</small></h1>
+    <form id="filtros" class="card card-body mb-3">
+      <div class="row g-2 align-items-end">
+        <div class="col-6 col-md-2"><label class="form-label" for="f-inicio">Início</label><input id="f-inicio" type="date" class="form-control"></div>
+        <div class="col-6 col-md-2"><label class="form-label" for="f-fim">Fim</label><input id="f-fim" type="date" class="form-control"></div>
+        <div class="col-6 col-md-3"><label class="form-label" for="f-entidade">Entidade</label>
+          <select id="f-entidade" class="form-select"><option value="">Todas</option><option>conta</option><option>lancamento</option>
+            <option>pagamento</option><option>usuario</option><option>item_cardapio</option><option>tipo_item</option>
+            <option>categoria_ingresso</option><option>expediente</option></select></div>
+        <div class="col-6 col-md-3"><label class="form-label" for="f-acao">Ação</label><input id="f-acao" class="form-control" placeholder="ex.: estornar"></div>
+        <div class="col-md-2 d-grid"><button class="btn btn-outline-primary" type="submit">Filtrar</button></div>
+      </div>
+    </form>
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0">
+          <thead><tr><th>Quando</th><th>Ação</th><th>Entidade</th><th>Usuário</th><th>Autorizador</th><th>Motivo</th><th></th></tr></thead>
+          <tbody id="tabela"></tbody>
+        </table>
+      </div>
+      <div class="card-footer d-flex justify-content-between align-items-center">
+        <span class="small text-body-secondary" id="paginacao"></span>
+        <div class="btn-group btn-group-sm"><button class="btn btn-outline-secondary" id="anterior">Anterior</button>
+          <button class="btn btn-outline-secondary" id="proxima">Próxima</button></div>
+      </div>
+    </div>
+  </main>
+  <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script type="module" src="/assets/js/pages/auditoria.js"></script>
+</body>
+</html>

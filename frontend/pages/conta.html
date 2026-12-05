@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conta · MyBar</title>
+  <script src="/assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body>
+  <nav id="topo"></nav>
+  <main class="container-xl py-4">
+    <a href="/pages/contas.html" class="small"><i class="bi bi-arrow-left" aria-hidden="true"></i> Contas</a>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 my-2">
+      <div>
+        <h1 class="h3 mb-0">Comanda <span id="numero">…</span> <span id="status"></span></h1>
+        <div class="text-body-secondary" id="cliente"></div>
+      </div>
+      <a id="ir-fechamento" class="btn btn-success"><i class="bi bi-cash-coin" aria-hidden="true"></i> Fechar conta</a>
+    </div>
+
+    <div class="row g-3">
+      <section class="col-lg-5" id="secao-pedido" aria-labelledby="t-pedido">
+        <div class="card h-100">
+          <div class="card-header"><h2 class="h6 mb-0" id="t-pedido">Novo pedido <small class="text-body-secondary">UC02</small></h2></div>
+          <div class="card-body">
+            <label for="busca" class="form-label">Item (código ou descrição)</label>
+            <input id="busca" class="form-control" autocomplete="off" placeholder="Ex.: 1001 ou batata">
+            <div id="resultados" class="list-group busca-resultados mt-1" role="listbox" aria-label="Itens encontrados"></div>
+
+            <table class="table table-sm mt-3 lista-pedido" aria-label="Pedido em montagem">
+              <thead><tr><th>Qtd.</th><th>Item</th><th class="text-end">Valor</th><th></th></tr></thead>
+              <tbody id="pedido"></tbody>
+            </table>
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="small text-body-secondary" id="resumo-pedido">Nenhum item no pedido.</span>
+              <button id="enviar" class="btn btn-mybar" disabled><i class="bi bi-send" aria-hidden="true"></i> Enviar pedido</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="col-lg-7" aria-labelledby="t-itens">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h6 mb-0" id="t-itens">Itens da conta</h2>
+            <button id="atualizar" class="btn btn-sm btn-outline-secondary" title="Atualizar"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i></button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead><tr><th>Item</th><th class="text-center">Qtd.</th><th class="text-end">Valor</th>
+                <th>Situação</th><th>Pedido</th><th></th></tr></thead>
+              <tbody id="itens"></tbody>
+            </table>
+          </div>
+          <div class="card-body border-top">
+            <dl class="row totais mb-0 tabular">
+              <dt class="col-7">Subtotal</dt><dd class="col-5" id="subtotal"></dd>
+              <dt class="col-7">Taxa de serviço <span id="taxa-obs" class="small"></span></dt><dd class="col-5" id="taxa"></dd>
+              <dt class="col-7">Total</dt><dd class="col-5 fw-semibold" id="total"></dd>
+              <dt class="col-7">Pago</dt><dd class="col-5" id="pago"></dd>
+              <dt class="col-7">Saldo</dt><dd class="col-5 saldo" id="saldo"></dd>
+            </dl>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script type="module" src="/assets/js/pages/conta.js"></script>
+</body>
+</html>

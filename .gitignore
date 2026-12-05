@@ -1,0 +1,14 @@
+.env
+**/__pycache__/
+**/.pytest_cache/
+**/.ruff_cache/
+**/.coverage
+**/htmlcov/
+backend/*.db
+backend/*.db-*
+backend/storage/
+frontend/node_modules/
+frontend/test-results/
+frontend/playwright-report/
+.vscode
+.DS_Store
