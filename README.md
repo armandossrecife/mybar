@@ -18,7 +18,7 @@ Tudo é open source. Detalhes de cada aplicação:
 
 - [`backend/README.md`](backend/README.md): API, camadas, banco, testes do backend.
 - [`frontend/README.md`](frontend/README.md): páginas, núcleo JavaScript, tema, testes do frontend.
-- [`docs/`](docs/): Especificação de Requisitos (ERS 2.0) e Documento de Arquitetura 1.0 em HTML.
+- [`docs/`](docs/): [Especificação de Requisitos](http://htmlpreview.github.io/?https://github.com/armandossrecife/mybar/blob/main/docs/MyBar-ERS-2.0.html) (ERS 2.0) e [Documento de Arquitetura](http://htmlpreview.github.io/?https://github.com/armandossrecife/mybar/blob/main/docs/MyBar-Arquitetura-1.0.html) 1.0 em HTML.
 
 ---
 
